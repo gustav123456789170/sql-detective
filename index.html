@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL Detective</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1113">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0f1113;--panel:#171a1e;--ink:#ecebe7;--mute:#9aa0a8;--line:#2b3036;--red:#ff5b4f;--steel:#8db4dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:max(24px,env(safe-area-inset-top)) 18px 32px}
+main{max-width:560px;margin:0 auto}
+h1{font:800 34px/1.05 system-ui,sans-serif;letter-spacing:.5px;margin:18px 0 6px;text-transform:uppercase}
+h1 span{color:var(--red)}p.sub{color:var(--mute);margin:0 0 26px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;margin-bottom:14px}
+a.card:active{transform:scale(.99)}
+.tag{font:600 12px/1 ui-monospace,monospace;color:var(--steel);letter-spacing:1px;text-transform:uppercase}
+.card h2{margin:8px 0 4px;font-size:22px}.card p{margin:0;color:var(--mute);font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.install{display:none;width:100%;margin-top:8px;padding:14px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+footer{color:var(--mute);font-size:13px;margin-top:22px;text-align:center}
+</style></head><body><main>
+<div class="tag">Entrenamiento SQL</div>
+<h1>SQL <span>Detective</span></h1>
+<p class="sub">Resuelve casos de fraude con consultas reales. Tu progreso se guarda en este teléfono.</p>
+<a class="card" href="boveda.html"><div class="tag">Caso 1 · Fraude interno</div><h2>Bóveda Fantasma</h2><p>De SELECT a JOIN, subconsultas y CTE. 8 niveles, 28 objetivos.</p><div class="bar"><i id="b1"></i></div><div class="meta"><span id="t1">Sin empezar</span><span>28 objetivos</span></div></a>
+<a class="card" href="la-red.html"><div class="tag">Caso 2 · Lavado de dinero</div><h2>La Red</h2><p>CASE, CTE encadenados, funciones de ventana y datos sucios. 6 niveles, 19 objetivos.</p><div class="bar"><i id="b2"></i></div><div class="meta"><span id="t2">Sin empezar</span><span>19 objetivos</span></div></a>
+<button class="install" id="inst">Instalar app</button>
+<footer>Funciona sin internet una vez instalada.</footer>
+</main>
+<script>
+function prog(key,total,b,t){try{const s=JSON.parse(localStorage.getItem(key)||'null');if(!s)return;const n=Object.keys(s.done||{}).length;document.getElementById(b).style.width=Math.min(100,n/total*100)+'%';document.getElementById(t).textContent=n?n+' completados':'Sin empezar';}catch(e){}}
+prog('boveda-fantasma-v1',28,'b1','t1');prog('la-red-v1',19,'b2','t2');
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.getElementById('inst');b.style.display='block';b.onclick=async()=>{b.style.display='none';dp.prompt();dp=null;};});
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body></html>
