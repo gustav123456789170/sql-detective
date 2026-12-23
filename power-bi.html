@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartera en Rojo · Power BI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1113">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#efede8,#0f1113);--panel:light-dark(#ffffff,#171a1e);--panel2:light-dark(#e6e3dc,#1f2328);
+ --ink:light-dark(#15171a,#ecebe7);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#d4d0c7,#2b3036);
+ --red:light-dark(#c9302a,#ff5b4f);--redbg:light-dark(#fbe7e4,#2a1716);--steel:light-dark(#2f5d8a,#8db4dc);--steelbg:light-dark(#e3ecf5,#16212c);
+ --ok:light-dark(#1f7a4d,#5fd49a);--okbg:light-dark(#e2f3ea,#12251b);--code:light-dark(#f6f4ef,#0b0d0f);
+ --kw:light-dark(#2f5d8a,#8db4dc);--str:light-dark(#a3412d,#ffb59a);--com:light-dark(#7c8088,#6b717a);--fn:light-dark(#7a3fa8,#d0a6f5);--num:light-dark(#1f7a4d,#7fdca8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+code,pre,kbd,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+code{background:var(--panel2);padding:.05em .35em;border-radius:4px;font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;font-size:.85em}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600}
+button:hover{border-color:var(--mute)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.kw{color:var(--kw);font-weight:500}.str{color:var(--str)}.com{color:var(--com);font-style:italic}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hidden{display:none!important}
+
+/* ---------- portada ---------- */
+#home .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(44px,7vw,88px);letter-spacing:.01em}
+.hero h1 span{color:var(--red)}
+.hero p.lead{font-size:18px;max-width:34em;color:var(--mute);margin:16px 0 24px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.vault{aspect-ratio:1/1;width:100%;max-width:520px;justify-self:center}
+.vault svg{width:100%;height:100%;display:block}
+.flow{animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;color:var(--mute);font-size:14px}
+.stats b{display:block;font:800 30px/1 "Big Shoulders Display",sans-serif;color:var(--ink)}
+.map h2{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+.map>p{color:var(--mute);margin:0 0 20px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.lv{text-align:left;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.lv .num{font:800 44px/1 "Big Shoulders Display",sans-serif;color:var(--line)}
+.lv.open .num{color:var(--red)}.lv.done .num{color:var(--ok)}
+.lv h3{font-size:24px}
+.lv small{color:var(--mute);font-weight:500}
+.lv .bar{height:6px;background:var(--panel2);border-radius:3px;margin-top:auto;overflow:hidden}
+.lv .bar i{display:block;height:100%;background:var(--red)}
+.lv.done .bar i{background:var(--ok)}
+.lv.locked{opacity:.55}
+
+/* ---------- juego ---------- */
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:8px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{font-size:24px;flex:1 1 220px}
+.top h2 small{display:block;font:500 13px/1.2 "IBM Plex Sans",sans-serif;color:var(--mute)}
+.rank{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.prog{flex:1 1 160px;max-width:260px;font-size:13px;color:var(--mute)}
+.prog div{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .4s}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;padding:18px max(3vw,12px);max-width:1500px;margin:0 auto;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,24px)}
+.card+.card{margin-top:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dots button{min-height:36px;min-width:52px;padding:0 10px;font-size:13px}
+.dots button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots button.ok{border-color:var(--ok);color:var(--ok)}
+.obj h3{font-size:clamp(28px,3vw,36px);margin:2px 0 12px}
+.eyebrow{font-size:13px;color:var(--mute);font-weight:600}
+.task{background:var(--redbg);border-radius:10px;padding:14px 16px;font-size:17px}
+.uses{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.chip{font:500 12.5px/1 "IBM Plex Mono",monospace;padding:7px 9px;border-radius:6px;background:var(--panel2);border:0;min-height:0;color:var(--ink)}
+.tut h4{margin:0 0 4px;font-size:13px;color:var(--steel);font-weight:600}
+.tut h3{font-size:30px;margin-bottom:10px}
+.tut .syntax{border-color:var(--steel);background:var(--steelbg)}
+.tut p,.tut li{margin:.5em 0}
+.tut ul,.tut ol{padding-left:1.2em}
+.ex{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.ex .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ex .row span{color:var(--mute);font-size:14px;flex:1 1 200px}
+.mini{border-collapse:collapse;margin:8px 0;font-size:14px}.mini td{padding:4px 12px 4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px}.flow span{font:500 13px/1 "IBM Plex Mono",monospace;background:var(--steelbg);color:var(--steel);padding:7px 9px;border-radius:6px}
+.flow span+span::before{content:"→ ";color:var(--mute)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.chain span{background:var(--panel2);border-radius:8px;padding:8px 12px;font:600 14px/1.25 "IBM Plex Mono",monospace}
+.chain small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.chain i{width:22px;height:2px;background:var(--red);position:relative}.chain i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--red)}
+blockquote{margin:12px 0;padding:12px 16px;border-radius:10px;background:var(--panel2)}
+.hints{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hint{background:var(--panel2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:15px}
+.hint b{color:var(--steel)}
+
+.console{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:12px}
+.ed{position:relative}
+.ed{background:var(--code);border-radius:10px}#codeHl,textarea#code{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;line-height:1.55;tab-size:2;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0}#codeHl{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--ink);background:transparent;border-color:transparent}textarea#code{display:block;position:relative;z-index:1;width:100%;min-height:170px;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--ink);-webkit-text-fill-color:transparent}textarea#code::placeholder{color:var(--mute);-webkit-text-fill-color:var(--mute)}textarea#code::selection{background:rgba(120,150,200,.35)}#codeHl .fn{color:var(--fn)}#codeHl .num{color:var(--num)}#codeHl .kw{font-weight:inherit}#codeHl .com{font-style:normal}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.toolbar .sp{flex:1}
+.toolbar small{color:var(--mute)}
+.msg{border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px}
+.msg.err{background:var(--redbg)}.msg.err small{display:block;color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
+.msg.ok{background:var(--okbg)}.msg.info{background:var(--steelbg);border:2px solid var(--steel)}.msg.err:not(:has(small)){border:2px solid var(--red)}
+.res{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.res table{border-collapse:collapse;width:100%;font:13.5px/1.4 "IBM Plex Mono",monospace}
+.res th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;white-space:nowrap}
+.res td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.res td.n{text-align:right}.res td.null{color:var(--mute)}
+.count{font-size:13px;color:var(--mute);margin:6px 2px}
+.answer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.answer input{flex:1 1 200px;min-height:44px;font:16px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel);color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink)}
+.pane{padding-top:12px;max-height:420px;overflow:auto}
+.tbl{border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.tbl summary{padding:10px 12px;font:600 15px "IBM Plex Mono",monospace;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.tbl summary small{font:400 13px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.tbl ul{list-style:none;margin:0;padding:0 12px 10px}
+.tbl li{padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.tbl li code{background:none;padding:0;font-weight:500}
+.tbl li em{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
+.tbl li div{color:var(--mute);font-size:13px}
+.ctl{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ctl summary{padding:10px 12px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ctl>div{padding:0 12px 10px;font-size:15px}
+.clue{padding:10px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:10px}
+.clue b{font-family:"IBM Plex Mono",monospace;color:var(--red);flex:none}
+.empty{color:var(--mute);font-size:15px}
+
+/* ---------- ventanas ---------- */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--panel);border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:clamp(20px,3vw,32px);border:1px solid var(--line);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.modal{animation:none}}
+.modal h2{font-size:clamp(34px,5vw,50px);margin:4px 0 12px}
+.modal .stamp{display:inline-block;border:3px solid var(--ok);color:var(--ok);font:800 18px/1 "Big Shoulders Display",sans-serif;padding:6px 12px;border-radius:6px;transform:rotate(-3deg)}
+.modal .stamp.red{border-color:var(--red);color:var(--red)}
+.modal .newclue{background:var(--panel2);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.modal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.loading{min-height:60vh;display:grid;place-items:center;text-align:center;color:var(--mute)}
+
+@media (max-width:980px){.play{grid-template-columns:minmax(0,1fr)}.console{position:static}}
+@media (max-width:600px){#home .hero{grid-template-columns:minmax(0,1fr)}.vault{max-width:320px;order:-1}.top .prog{max-width:none}textarea#code,#codeHl{font-size:16px}}
+
+.how{background:var(--steelbg);border-radius:10px;padding:14px 16px;margin:0 0 20px;max-width:38em}
+.hero .cta a.btn,.dl a,a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+a.btn:focus-visible,a:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.pic{width:100%;max-width:480px;justify-self:center}.pic svg{width:100%;height:auto;display:block}
+.num0{color:var(--num)}.fn{color:var(--fn)}pre .num{color:var(--num)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:12px 14px;font-weight:500;line-height:1.4}.opts button.sel{border-color:var(--steel);background:var(--steelbg)}
+.chk{display:grid;gap:4px}.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--ok)}
+.stdout{white-space:pre;overflow:auto;max-height:340px;margin:8px 0}.fig{width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0}
+.dl{display:flex;gap:8px;flex-wrap:wrap}.dl a{font:500 13px "IBM Plex Mono",monospace;padding:0 12px}
+.hint pre{margin:6px 0 0}.answer .btnrow{flex-basis:100%}
+.dots .cur.ok{color:var(--bg);background:var(--ok);border-color:var(--ok)}
+h3{overflow-wrap:anywhere}
+@media (max-width:980px){.console{max-height:none;overflow:visible;position:static}.pane{max-height:none}}
+
+</style>
+</head>
+<body>
+<main id="home">
+  <section class="hero band"><div>
+      <h1 id="hTitle"></h1><p class="lead" id="hLead"></p><p class="how" id="hHow"></p>
+      <div class="cta"><button class="primary" id="startBtn"></button><a class="btn" href="./">← Ruta completa</a><a class="btn hidden" id="zipBtn" href="datos/cartera_banco_volcan.zip" download>Descargar los datos</a></div>
+      <div class="stats" id="stats"></div>
+    </div><div class="pic" aria-hidden="true"><svg viewBox="0 0 360 340"><path d="M46 12V330" stroke="var(--line)" stroke-width="3"/><rect x="60" y="30" width="262" height="24" rx="4" fill="var(--red)" opacity="1"/><rect x="60" y="68" width="67" height="24" rx="4" fill="var(--mute)" opacity="0.45"/><rect x="60" y="106" width="54" height="24" rx="4" fill="var(--mute)" opacity="0.45"/><rect x="60" y="144" width="48" height="24" rx="4" fill="var(--mute)" opacity="0.45"/><rect x="60" y="182" width="30" height="24" rx="4" fill="var(--mute)" opacity="0.45"/><rect x="60" y="220" width="30" height="24" rx="4" fill="var(--mute)" opacity="0.45"/><rect x="60" y="258" width="16" height="24" rx="4" fill="var(--mute)" opacity="0.45"/><rect x="60" y="296" width="8" height="24" rx="4" fill="var(--mute)" opacity="0.45"/></svg></div></section>
+  <section class="band map wrap"><h2>Expediente del caso</h2><p>Los niveles se abren en orden. Puedes volver a cualquiera que ya resolviste.</p><div class="levels" id="levels"></div></section>
+</main>
+<main id="game" class="hidden">
+  <header class="top"><button class="ghost" id="backBtn">← Mapa</button><h2 id="lvTitle"></h2><div class="prog"><span id="progTxt"></span><div><i id="progBar"></i></div></div><span class="rank" id="rankChip"></span></header>
+  <div class="play">
+    <section>
+      <div class="card obj"><div class="dots" id="dots"></div><div class="eyebrow" id="objEyebrow"></div><h3 id="objTitle"></h3><div class="task" id="objTask"></div></div>
+      <div class="card tut" id="tut"></div>
+      <div class="card"><div class="eyebrow" style="margin-bottom:8px">¿Te trabaste? Las pistas van de menos a más directas.</div><div class="hints" id="hintBtns"></div><div id="hintBox"></div></div>
+    </section>
+    <section class="console"><div class="card">
+      <div id="work"></div><div id="out"></div><div id="feedback"></div>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="schema">Datos</button><button role="tab" data-tab="controls">Lo aprendido</button></div><div class="pane" id="pane"></div>
+    </div></section>
+  </div>
+</main>
+<div class="overlay hidden" id="overlay"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
+<script>const A={"filas": 2100, "total": 25400050.0, "depS": 50, "depL": 10, "cliS": 1281, "cli": 1240, "nul": 58, "metF": 88, "cal": 1096, "t25": 8937650.0, "t26": 9789350.0, "tkPyme": 27468.119266055044, "consumo": 6427750.0, "saldo": 17682628.55, "saldoMal": 276652226.21000004, "mora": 9.383847912136343, "moraM": 1659310.97, "ytd": 5791350.0, "q26": 2345300.0, "q25": 1943000.0, "oct": 9.679729738591544, "sep": 7.061983391105864, "ene": 2.855895195563923, "mora25": 3.4735231840369933, "usu": 31.889929090511494, "usuCon": 48.89777020124427, "sta": 20.543241352583536, "staN": 1, "b600": 60.64701957305147, "b680": 0.8806726640609157, "n600": 166, "l600": 133, "v90": 833503.26, "vL": 65.15476256205643, "sinL": 3.9803850431239884, "staAna": 2710400.0, "porCli": 25324.077766699902, "metaU": 135.02368966538347, "crec": 20.70509521358723};
+const N0=x=>Math.round(x).toLocaleString('en-US'), P1=x=>x.toFixed(1);
+const usd=(v)=>({n:v,rel:.005}), cnt=v=>({n:v,abs:.001}), pct=v=>({n:v,abs:.11});
+const COURSE={key:'cartera-v1',lang:'dax',n:3,tool:'Power BI',title:'Cartera en Rojo',accent:'Rojo',label:'Caso 0151 · Banco Volcán',
+lead:'Caso 3. El banco presta más que nunca y todos celebran, pero cada vez hay más clientes que no pagan. Vas a limpiar los datos, armar el modelo y construir el tablero que explica por qué.',
+how:'Las misiones se hacen en <b>Power BI Desktop</b> (gratis, solo Windows). Descarga los datos en tu compu, haz la misión ahí y escribe aquí el número que te salió. Puedes leer la misión en el celular mientras trabajas en la compu.',
+final:`<p>Marta Rivas proyecta tu tablero ante la junta. La agencia que todos felicitaban por cumplir su meta al ${P1(A.metaU)} % es la misma que tiene ${P1(A.usu)} % de su cartera en mora. Un solo ejecutivo aprobó ${A.l600} de los ${A.n600} préstamos por debajo de la política de 600 puntos.</p><p>La junta cambia el bono: ya no se paga por volumen, sino por préstamos que se pagan. Eso lo lograste con datos.</p>`,
+levels:[
+{n:1,title:'Evidencia sucia',rank:'Aprendiz de BI',intro:`<p><b>Enero de 2027.</b> Marta Rivas, gerente de riesgo, te pasa una carpeta con siete archivos:</p><blockquote>“En la junta aplauden porque prestamos más que nunca. Yo veo que cada mes nos pagan menos. Necesito un tablero que lo demuestre, y rápido.”</blockquote><p>En SQL sacabas una respuesta a la vez. En Power BI construyes algo que responde <b>muchas preguntas con un clic</b>. El primer paso siempre es limpiar.</p><p><b>Antes de empezar:</b> instala Power BI Desktop desde Microsoft Store y descarga los datos en tu compu.</p>`,o:[
+{id:'1.1',t:'Abrir la caja',c:'Obtener datos',s:`Inicio → Obtener datos → Texto o CSV
+  → elegir archivo → Transformar datos`,b:`<p>Al elegir un archivo, Power BI te da dos botones:</p><ul><li><b>Cargar</b>: lo mete tal como viene.</li><li><b>Transformar datos</b>: abre <b>Power Query</b>, el taller donde se limpia. Usa siempre este.</li></ul><p>Descomprime el .zip y trae los siete archivos, uno por uno. Cuando estén los siete en la lista de la izquierda (se llaman <i>consultas</i>), presiona <b>Cerrar y aplicar</b>.</p><p>Para ver cuántas filas tiene una tabla, entra a la <b>vista de tabla</b> (segundo ícono de la izquierda), elige la tabla y mira abajo.</p><p><b>Si los montos salen 100 veces más grandes</b>, tu Windows usa coma decimal. Arréglalo en Archivo → Opciones → Configuración regional → Inglés (Estados Unidos), y vuelve a cargar.</p>`,k:`¿Cuántas <b>filas</b> tiene la tabla <code>prestamos</code>?`,a:cnt(A.filas),h:['Es el conteo de la vista de tabla, no el de Power Query.','Clic en prestamos en el panel de la derecha y mira la esquina inferior izquierda.',`Son ${N0(A.filas)} filas.`],w:`Es lo mismo que <code>SELECT COUNT(*) FROM prestamos</code>. Cada fila es un préstamo.`},
+{id:'1.2',t:'Texto que parece número',c:'Tipos de datos',s:`ABC  texto        1.2  número decimal
+123  número entero    📅   fecha`,b:`<p>El ícono a la izquierda de cada columna dice su tipo. Power BI lo adivina, y a veces se equivoca. Si un monto queda como texto, no se puede sumar.</p><p>Abre Power Query (Inicio → <b>Transformar datos</b>) y revisa que en <code>prestamos</code>:</p><ul><li><code>fecha_desembolso</code> sea fecha</li><li><code>monto</code> y <code>tasa_anual</code> sean número decimal</li></ul><p>Para cambiarlo, haz clic en el ícono y elige el tipo.</p><p>Para sumar una columna ahí mismo: selecciónala → pestaña <b>Transformar</b> → <b>Estadísticas</b> → <b>Suma</b>. Ojo: eso crea un paso que reemplaza la tabla por el número. Anótalo y <b>borra ese paso</b> con la X, en “Pasos aplicados”.</p>`,k:`¿Cuánto suma la columna <code>monto</code> de <code>prestamos</code>?`,a:usd(A.total),h:['Transformar → Estadísticas → Suma, con la columna monto seleccionada.','Si te da un número 100 veces mayor, el problema es la configuración regional de la misión 1.1.',`El total es ${N0(A.total)}. No olvides borrar el paso “Suma calculada”.`],w:`${N0(A.total)} dólares prestados desde 2024. Fíjate en “Pasos aplicados”: Power Query guarda cada paso y lo repite solo cuando llegan datos nuevos. Eso es automatizar.`},
+{id:'1.3',t:'Diez departamentos, cincuenta nombres',c:'Recortar y poner mayúsculas',s:`Transformar → Formato → Recortar
+Transformar → Formato → Poner en mayúsculas cada palabra`,b:`<p>En la tabla <code>clientes</code>, el departamento viene escrito de ${A.depS} formas: <code>SAN MIGUEL</code>, <code>san miguel</code>, <code>San Miguel </code> con un espacio al final. Para Power BI son lugares distintos.</p><ul><li><b>Recortar</b> quita los espacios del inicio y del final. Es el <code>TRIM</code> de SQL.</li><li><b>Poner en mayúsculas cada palabra</b> deja todo como <code>San Miguel</code>.</li></ul><p>Para comprobarlo, abre la flecha del filtro de la columna y mira la lista de valores.</p>`,k:`Limpia <code>departamento</code> con los dos pasos. ¿Cuántos departamentos <b>distintos</b> quedan?`,a:cnt(A.depL),h:['Si te salen el doble, te falta uno de los dos pasos.','Aplica Recortar y luego Mayúsculas cada palabra, y abre el filtro de la columna.',`Quedan ${A.depL}.`],w:`De ${A.depS} a ${A.depL}. Sin esto, tu gráfica por departamento habría tenido cinco barras para San Miguel.`},
+{id:'1.4',t:'Clientes repetidos',c:'Quitar duplicados',s:`Clic derecho en id_cliente → Quitar duplicados`,b:`<p>Una tabla de clientes debe tener <b>una fila por cliente</b>. Si alguien aparece dos veces, Power BI no te dejará conectarla bien con los préstamos.</p><p>Selecciona <b>solo</b> <code>id_cliente</code> y quita duplicados. Si seleccionas todas las columnas, únicamente borra filas idénticas en todo.</p><p>Es la idea de la llave primaria que ya conoces de SQL.</p>`,k:`Quita los duplicados, presiona <b>Cerrar y aplicar</b> y dime: ¿cuántas filas quedan en <code>clientes</code>?`,a:cnt(A.cli),h:['Al inicio había '+N0(A.cliS)+' filas. Tiene que bajar.','Selecciona la columna id_cliente, clic derecho, Quitar duplicados.',`Quedan ${N0(A.cli)}.`],w:`Había ${A.cliS-A.cli} repetidos. Ahora <code>id_cliente</code> es única y sirve como llave.`},
+{id:'1.5',t:'Lo que falta',c:'Calidad de columna',s:`Vista → ☑ Calidad de columna
+Abajo: “primeras 1000 filas” → cambiar a “todo el conjunto”`,b:`<p>Power Query puede mostrar arriba de cada columna qué porcentaje está vacío. Pero trae una <b>trampa clásica</b>: por defecto solo revisa las primeras 1,000 filas. Cambia esa opción en la barra de abajo.</p><p>Para el número exacto, filtra la columna y deja solo <code>null</code>. Cuenta las filas y después <b>borra ese paso de filtro</b>.</p><p>No rellenes los vacíos con 0: un ingreso de 0 no es lo mismo que “no sabemos”. Sería inventar un dato.</p>`,k:`Ya sin duplicados, ¿cuántos clientes <b>no tienen</b> <code>ingreso_mensual</code>?`,a:cnt(A.nul),h:['Hazlo después de quitar duplicados; si no, cuentas de más.','Flecha del filtro en ingreso_mensual → deja marcado solo (null) → mira el conteo de filas.',`Son ${A.nul}.`],w:`${A.nul} de ${N0(A.cli)} clientes. Es poco, pero en tu reporte debes mencionarlo. Eso separa a un analista serio.`},
+{id:'1.6',t:'Voltear la tabla',c:'Anular dinamización',s:`Seleccionar id_agencia y agencia
+→ clic derecho → Anular dinamización de otras columnas`,b:`<p>El archivo <code>metas</code> tiene un mes por columna. Para una persona es cómodo; para Power BI es inútil, porque no puede filtrar “por mes” si los meses son columnas.</p><div class="cmp"><div><b>Antes (ancha)</b><pre>agencia   ene   feb
+Escalón   130   132</pre></div><div><b>Después (larga)</b><pre>agencia  mes  meta
+Escalón  ene  130
+Escalón  feb  132</pre></div></div><p>Después de anular la dinamización, cambia el nombre de <code>Atributo</code> a <code>mes</code> y ponle tipo <b>fecha</b>. Cambia <code>Valor</code> a <code>meta</code> y ponle número. Por último, elimina la columna <code>agencia</code>, porque ya tienes <code>id_agencia</code>.</p>`,k:`¿Cuántas filas tiene <code>metas</code> después de voltearla?`,a:cnt(A.metF),h:['Son 8 agencias y 11 meses.','Selecciona las dos columnas que NO son meses, y usa “otras columnas”.',`8 × 11 = ${A.metF}.`],w:`Este truco resuelve la mitad de los Excel horribles que te van a mandar en un trabajo.`}]},
+{n:2,title:'El modelo',rank:'Modelador',intro:`<p>Tienes siete tablas limpias pero sueltas. En SQL las unías con <code>JOIN</code> en cada consulta. En Power BI las conectas <b>una sola vez</b> y después todo funciona solo.</p><p>Este es el nivel más importante del caso. Un modelo mal hecho da números falsos que se ven bonitos.</p>`,o:[
+{id:'2.1',t:'La estrella',c:'Hechos y dimensiones',s:`        agencias   productos
+             \\     /
+clientes —  prestamos  — ejecutivos`,b:`<p>Hay dos tipos de tabla:</p><ul><li><b>Hechos</b>: lo que pasó, con números y muchas filas. Aquí son <code>prestamos</code>, <code>saldos</code> y <code>metas</code>.</li><li><b>Dimensiones</b>: por qué cosas quieres filtrar, con una fila por elemento. Aquí son <code>agencias</code>, <code>productos</code>, <code>clientes</code> y <code>ejecutivos</code>.</li></ul><p>En la <b>vista de modelo</b> (tercer ícono), arrastra la llave de la dimensión hacia la misma llave en el hecho. Cada línea debe tener <b>1</b> del lado de la dimensión y <b>*</b> del lado del hecho.</p><p>Conecta así:</p><ul><li><code>prestamos</code> y <code>saldos</code> con agencias, productos, clientes y ejecutivos</li><li><code>metas</code> con agencias</li></ul><p><b>Muy importante:</b> Power BI crea líneas por su cuenta. Si ves una entre <code>saldos</code> y <code>prestamos</code>, <b>bórrala</b>. Nunca se conecta un hecho con otro hecho: comparten dimensiones. Si después de borrarla queda alguna línea punteada (inactiva), dale doble clic y actívala.</p>`,k:`En la vista de informe, crea una <b>tabla</b> con <code>agencias[agencia]</code> y la suma de <code>prestamos[monto]</code>. ¿Qué agencia ha prestado <b>más</b>?`,a:{t:['san salvador centro']},h:['Si todas las agencias muestran el mismo número, falta la relación con agencias.','Ordena la tabla haciendo clic en el encabezado de monto.','San Salvador Centro, por muy poco.'],w:`San Salvador Centro va primero, y <b>Usulután</b>, que es una ciudad mucho más pequeña, viene pegada en segundo lugar. ¿No te parece raro? Guárdate esa duda.`},
+{id:'2.2',t:'El calendario',c:'Tabla de fechas',s:`Calendario =
+ADDCOLUMNS(
+    CALENDAR(DATE(2024,1,1), DATE(2026,12,31)),
+    "Año", YEAR([Date]),
+    "Trimestre", "T" & QUARTER([Date]),
+    "Mes", FORMAT([Date], "yyyy-mm")
+)`,b:`<p>Para comparar meses y años necesitas una tabla con <b>todos los días</b>, sin huecos, aunque ese día no haya pasado nada. No viene en los archivos: se crea con <b>DAX</b>, el lenguaje de fórmulas de Power BI.</p><p>Ve a <b>Modelado → Nueva tabla</b> y pega la fórmula. Qué hace cada parte:</p><ul><li><code>CALENDAR</code> genera una fila por día entre dos fechas, en una columna llamada <code>Date</code>.</li><li><code>ADDCOLUMNS</code> le agrega columnas calculadas.</li><li><code>FORMAT</code> convierte la fecha en texto como <code>2026-03</code>, que se ordena bien solo.</li></ul><p>Con la tabla seleccionada: <b>Herramientas de tablas → Marcar como tabla de fechas</b> → columna <code>Date</code>.</p><p><b>Si te marca error en las comas</b>, tu Power BI usa <code>;</code> como separador, igual que tu Excel. Cámbialas.</p>`,k:`¿Cuántas filas tiene <code>Calendario</code>?`,a:cnt(A.cal),h:['Es una fila por día durante tres años.','2024 fue bisiesto.','366 + 365 + 365 = 1096.'],w:`1,096 días. Esta misma fórmula la vas a copiar en todos los proyectos de Power BI de tu vida.`},
+{id:'2.3',t:'Un filtro para todo',c:'Conectar el calendario',s:`Calendario[Date] 1 → * prestamos[fecha_desembolso]
+Calendario[Date] 1 → * saldos[fecha_corte]
+Calendario[Date] 1 → * metas[mes]`,b:`<p>Crea esas tres relaciones en la vista de modelo. Ahora un solo filtro de año afecta a los préstamos, a los saldos y a las metas <b>al mismo tiempo</b>.</p><p>Desde aquí hay una regla: en tus gráficas usa siempre las fechas de <code>Calendario</code>, nunca las de <code>prestamos</code> o <code>saldos</code>.</p><p>Para filtrar, agrega un objeto visual de <b>segmentación de datos</b> (slicer) con <code>Calendario[Año]</code>.</p>`,k:`Con la segmentación en <b>2025</b>, ¿cuánto se prestó en total?`,a:usd(A.t25),h:['Usa una tarjeta con la suma de prestamos[monto] y una segmentación con Calendario[Año].','Si el número no cambia al mover el año, falta la relación con Calendario.',`En 2025 se prestaron ${N0(A.t25)}.`],w:`Tu modelo ya es una estrella completa. En SQL esto eran dos JOIN y un WHERE; ahora es un clic.`}]},
+{n:3,title:'DAX desde cero',rank:'Analista DAX',intro:`<p>DAX es lo que más preguntan en entrevistas de Power BI. Ya sabes SQL, así que tienes ventaja: muchas ideas son las mismas con otro nombre.</p><p>Vas a crear <b>medidas</b>. Se crean con clic derecho en una tabla → <b>Nueva medida</b>.</p>`,o:[
+{id:'3.1',t:'Tu primera medida',c:'SUM y las medidas',s:`Total prestado = SUM(prestamos[monto])`,b:`<p>Una <b>medida</b> es una fórmula que se calcula en el momento, según lo que esté filtrado. No ocupa espacio ni guarda un número fijo.</p><p>Una <b>columna calculada</b>, en cambio, se calcula una vez por fila y queda guardada. Regla simple: si vas a sumar, contar o sacar porcentajes, usa <b>medida</b>.</p><p>Se escribe <code>Nombre = fórmula</code>, y las columnas van como <code>tabla[columna]</code>. Es el <code>SUM(monto)</code> de SQL, pero el <code>GROUP BY</code> lo pone la gráfica donde la uses.</p>`,k:`Crea <code>Total prestado</code>, ponla en una tarjeta y filtra <b>2026</b>. ¿Cuánto se prestó?`,a:usd(A.t26),h:['La medida va en una tarjeta; el año sale de la segmentación con Calendario[Año].','Si la tarjeta muestra “9.79 mill.”, puedes escribirlo así o cambiar las unidades en Formato.',`${N0(A.t26)}.`],w:`Más que en todo 2025, y eso que diciembre aún no está en los datos. Por eso la junta aplaude.`},
+{id:'3.2',t:'Dividir sin explotar',c:'COUNTROWS y DIVIDE',s:`Préstamos = COUNTROWS(prestamos)
+Ticket promedio = DIVIDE([Total prestado], [Préstamos])`,b:`<p><code>COUNTROWS(tabla)</code> cuenta filas: es el <code>COUNT(*)</code>.</p><p><code>DIVIDE(a, b)</code> divide, y si <code>b</code> es cero devuelve vacío en vez de un error feo. Úsala siempre en lugar de <code>/</code>.</p><p>Fíjate en que una medida puede usar otras medidas. Esas van entre corchetes y sin nombre de tabla: <code>[Total prestado]</code>. Así construyes por piezas, como con los CTE.</p>`,k:`Sin filtro de año, ¿cuál es el <b>ticket promedio</b> del producto <b>PYME</b>?`,a:usd(A.tkPyme),h:['Quita el filtro de 2026 antes de leer el número.','Haz una tabla con productos[producto] y [Ticket promedio].',`${N0(A.tkPyme)} dólares.`],w:`Escribiste la fórmula una vez y sirve para cada producto, agencia o mes. Eso es lo poderoso de las medidas.`},
+{id:'3.3',t:'La función reina',c:'CALCULATE',s:`Consumo = CALCULATE(
+    [Total prestado],
+    productos[producto] = "Consumo"
+)`,b:`<p><code>CALCULATE(medida, filtros)</code> calcula algo <b>cambiando los filtros</b>. Es la función más importante de DAX.</p><p>Es parecida a poner un <code>WHERE</code> solo para esa medida, y sustituye al <code>SUM(CASE WHEN …)</code> que ya usaste en SQL.</p><ul><li>El primer argumento es qué calcular.</li><li>Los demás son condiciones. Si pones varias, se tienen que cumplir todas.</li><li>El texto va entre comillas <b>dobles</b>, al revés que en SQL.</li></ul>`,k:`Crea la medida del ejemplo. Sin filtro de año, ¿cuánto se ha prestado en <b>Consumo</b>?`,a:usd(A.consumo),h:['La condición va sobre la columna productos[producto].','Revisa que uses comillas dobles y que el nombre esté escrito igual que en la tabla.',`${N0(A.consumo)}.`],w:`Si entiendes CALCULATE, entiendes el 70 % de DAX. El resto son variaciones.`},
+{id:'3.4',t:'La trampa del saldo',c:'VAR y el último corte',s:`Saldo actual =
+VAR ultima = MAX(saldos[fecha_corte])
+RETURN
+CALCULATE(
+    SUM(saldos[saldo]),
+    saldos[fecha_corte] = ultima
+)`,b:`<p>La tabla <code>saldos</code> es una <b>foto mensual</b>: cada préstamo aparece una vez por mes con lo que debía en esa fecha.</p><p>Si sumas todo, cuentas la misma deuda hasta 23 veces. Te daría ${N0(A.saldoMal)}, un número absurdo. Es como sumar tu saldo del banco de cada mes y creer que eres rico.</p><p>La solución es tomar solo la <b>última foto</b>:</p><ul><li><code>VAR ultima = …</code> guarda un valor con nombre.</li><li><code>RETURN</code> dice qué devolver.</li><li><code>MAX</code> da la fecha más reciente <b>de lo que esté filtrado</b>. Si pones los meses en una gráfica, cada mes usa su propia foto.</li></ul>`,k:`Sin filtros, ¿cuál es el <b>saldo actual</b> de la cartera?`,a:usd(A.saldo),h:['Debe dar cerca de 17 millones, no cientos de millones.','Copia la medida con VAR y RETURN, y revisa que no haya ningún filtro puesto.',`${N0(A.saldo)}, al corte del 30 de noviembre de 2026.`],w:`Acabas de evitar el error más común de los tableros financieros. Si en una entrevista lo explicas, sumas puntos.`},
+{id:'3.5',t:'Cuánto está en rojo',c:'Cartera en mora',s:`Saldo en mora =
+VAR ultima = MAX(saldos[fecha_corte])
+RETURN
+CALCULATE(
+    SUM(saldos[saldo]),
+    saldos[fecha_corte] = ultima,
+    saldos[dias_mora] > 30
+)
+
+% Mora = DIVIDE([Saldo en mora], [Saldo actual])`,b:`<p>En banca, el indicador estrella es <b>PAR30</b>: qué porcentaje del dinero prestado está en préstamos con más de 30 días de atraso. Es justo lo que miran en BAC o en Moody's.</p><p>Se cuenta el <b>saldo completo</b> del préstamo, no solo la cuota atrasada, porque todo ese dinero está en riesgo.</p><p>Fíjate en que la fecha <code>ultima</code> se calcula <b>antes</b> de aplicar el filtro de mora. Si no, una agencia sin mora este mes te mostraría la de un mes anterior.</p><p>Selecciona la medida y dale formato de <b>porcentaje</b> con un decimal.</p>`,k:`¿Qué <b>% de mora</b> tiene la cartera hoy? Escribe solo el número, como 12.3`,a:pct(A.mora),h:['Saldo en mora dividido entre Saldo actual, sin filtros.','Si te sale 0.09, falta el formato de porcentaje.',`${P1(A.mora)} %.`],w:`${P1(A.mora)} % de la cartera, unos ${N0(A.moraM)} dólares en riesgo. Hace un año era ${P1(A.mora25)} %. Marta tenía razón.`}]},
+{n:4,title:'El tiempo',rank:'Analista de Tendencias',intro:`<p>Un número solo no dice nada. “9 % de mora” suena mal, pero ¿mal comparado con qué? Los jefes siempre preguntan lo mismo: <b>¿y el año pasado?</b></p><p>Aquí es donde el calendario que creaste empieza a pagar.</p>`,o:[
+{id:'4.1',t:'En lo que va del año',c:'TOTALYTD',s:`Prestado YTD = TOTALYTD([Total prestado], Calendario[Date])`,b:`<p><b>YTD</b> significa <i>year to date</i>: el acumulado desde el 1 de enero hasta la fecha que estés viendo.</p><p>Haz una tabla con <code>Calendario[Mes]</code>, <code>[Total prestado]</code> y <code>[Prestado YTD]</code>. La segunda columna va sumando mes a mes y vuelve a empezar en cada enero.</p><p>En SQL lo harías con <code>SUM(…) OVER (PARTITION BY año ORDER BY mes)</code>.</p>`,k:`¿Cuánto se llevaba prestado en el año a <b>junio de 2026</b>?`,a:usd(A.ytd),h:['Busca la fila 2026-06 y lee la columna YTD, no la del mes.','Usa Calendario[Mes], no la fecha de prestamos.',`${N0(A.ytd)}.`],w:`Ya puedes responder “¿cómo vamos en el año?”, la pregunta de todas las reuniones.`},
+{id:'4.2',t:'Contra el año pasado',c:'SAMEPERIODLASTYEAR',s:`Prestado año anterior =
+CALCULATE([Total prestado], SAMEPERIODLASTYEAR(Calendario[Date]))
+
+% Crecimiento =
+DIVIDE([Total prestado] - [Prestado año anterior],
+       [Prestado año anterior])`,b:`<p><code>SAMEPERIODLASTYEAR</code> toma las fechas que estás viendo y las mueve un año atrás. Si filtras marzo de 2026, devuelve marzo de 2025.</p><p>Con eso, el crecimiento es: (lo de ahora − lo de antes) ÷ lo de antes.</p><p>Compara siempre períodos iguales. Diciembre contra enero no dice nada en un negocio con temporadas.</p>`,k:`Filtra <b>2026</b> y el trimestre <b>T3</b>. ¿Cuánto creció lo prestado contra el mismo trimestre de 2025, en %?`,a:pct(A.crec),h:['Necesitas dos segmentaciones: Año y Trimestre, las dos de Calendario.',`Debes comparar ${N0(A.q26)} contra el año anterior.`,`Creció ${P1(A.crec)} %.`],w:`Creció ${P1(A.crec)} %. Esa es la lámina que la junta aplaude. Falta la otra mitad de la historia.`},
+{id:'4.3',t:'El mes en que se rompió',c:'DATEADD',s:`Cambio mora =
+VAR anterior = CALCULATE([% Mora], DATEADD(Calendario[Date], -1, MONTH))
+RETURN
+IF(NOT ISBLANK(anterior), [% Mora] - anterior)`,b:`<p><code>DATEADD(fechas, -1, MONTH)</code> mueve las fechas un mes atrás. Puedes usar <code>DAY</code>, <code>MONTH</code>, <code>QUARTER</code> o <code>YEAR</code>. Es el <code>LAG</code> de SQL.</p><p>¿Para qué el <code>IF</code>? El primer mes de los datos no tiene mes anterior. Sin esa protección, DAX lo tomaría como cero y verías un “salto” falso de ${P1(A.ene)} puntos en enero de 2025. <code>ISBLANK</code> pregunta si algo está vacío, como <code>IS NULL</code>.</p>`,k:`Haz una tabla con <code>Calendario[Mes]</code> y <code>[Cambio mora]</code>. ¿En qué <b>mes y año</b> subió más la mora?`,a:{t:['2026-10','octubre 2026','oct 2026','10/2026','octubre de 2026','octubre del 2026','2026 octubre']},h:['Ordena la tabla por Cambio mora, de mayor a menor.','Si te sale enero de 2025, te falta el IF con ISBLANK.','Octubre de 2026.'],w:`Pasó de ${P1(A.sep)} % a ${P1(A.oct)} % en un solo mes. Ya sabes <b>cuándo</b>. Ahora falta saber <b>dónde</b>.`}]},
+{n:5,title:'El tablero',rank:'Constructor de Tableros',intro:`<p>Tienes las medidas. Ahora hay que contarlo de forma que un gerente lo entienda en cinco segundos.</p><p>Regla de oro: <b>cada gráfica responde una pregunta</b>. Si no sabes cuál, bórrala.</p>`,o:[
+{id:'5.1',t:'La gráfica correcta',c:'Qué gráfica usar',s:`¿Cómo cambió en el tiempo?  → líneas
+¿Quién tiene más?           → barras horizontales, ordenadas
+¿Cuánto es?                 → tarjeta
+¿Dónde se cruza?            → matriz con color`,b:`<p>Evita el pastel con más de tres pedazos: el ojo no compara bien los ángulos. Evita el 3D siempre.</p><p>Con porcentajes por categoría, usa <b>barras horizontales ordenadas</b> de mayor a menor. Los nombres largos se leen bien y el peor queda arriba.</p>`,k:`Haz barras con <code>agencias[agencia]</code> y <code>[% Mora]</code>, sin filtro de fecha. ¿Qué <b>porcentaje de mora</b> tiene la peor agencia?`,a:pct(A.usu),h:['Ordena el eje por % Mora, descendente.','Quita los filtros de año y trimestre que dejaste puestos.',`Usulután, con ${P1(A.usu)} %.`],w:`<b>Usulután: ${P1(A.usu)} %.</b> Ninguna otra pasa de 9 %. La segunda agencia que más presta es, por mucho, la que menos cobra.`},
+{id:'5.2',t:'Hacer hablar al tablero',c:'Filtrado cruzado',s:`Clic en una barra → filtra las demás gráficas
+Ctrl + clic → seleccionar varias`,b:`<p>En Power BI, las gráficas de una página están conectadas. Si haces clic en la barra de Usulután, todo lo demás se recalcula para Usulután.</p><p>Por eso se pone una gráfica por agencia junto a otra por producto: quien lo use puede investigar sin pedirte nada.</p><p>Para que una gráfica filtre en vez de solo resaltar, usa <b>Formato → Editar interacciones</b> y elige el ícono del embudo.</p>`,k:`Agrega barras de <code>[% Mora]</code> por <code>productos[producto]</code> y haz clic en <b>Usulután</b>. ¿Qué % de mora tiene su peor producto?`,a:pct(A.usuCon),h:['Si solo se resalta, cambia la interacción a filtro.','El peor producto es Consumo.',`Consumo, con ${P1(A.usuCon)} %.`],w:`Casi <b>la mitad</b> del dinero en préstamos de consumo de Usulután está en mora.`},
+{id:'5.3',t:'El mapa de calor',c:'Matriz y formato condicional',s:`Matriz: filas agencia · columnas producto · valores % Mora
+Clic derecho en el valor → Formato condicional → Color de fondo`,b:`<p>La <b>matriz</b> es la tabla dinámica de Excel. Con color de fondo, los problemas saltan a la vista sin leer números.</p><p>Pon blanco en el mínimo y rojo en el máximo. No uses verde y rojo juntos: muchas personas no los distinguen.</p><p>Antes de acusar a alguien por una celda roja, mira <b>cuántos casos hay detrás</b>. Con pocos préstamos, uno solo mueve todo el porcentaje.</p>`,k:`<b>Fuera de Usulután</b>, ¿qué combinación de agencia y producto tiene la mora más alta? Escribe las dos.`,a:{all:['santa ana','hipotecario']},h:['Ignora la fila de Usulután y busca la celda más oscura.','Está en el occidente del país.','Santa Ana, Hipotecario.'],w:`${P1(A.sta)} %, pero viene de solo <b>${A.staN} préstamo${A.staN===1?'':'s'}</b> en mora. Es un caso puntual, no un patrón. Un analista novato habría reportado dos problemas; tú sabes que hay uno.`},
+{id:'5.4',t:'Los héroes del mes',c:'Real contra meta',s:`Meta = SUM(metas[meta])
+% Cumplimiento = DIVIDE([Total prestado], [Meta])`,b:`<p>Las metas y los préstamos están en tablas distintas y no se conectan entre sí. Aun así puedes dividirlas, porque las dos comparten <code>agencias</code> y <code>Calendario</code>. Para eso sirve la estrella.</p><p>Solo hay metas de enero a noviembre de 2026, así que filtra <b>2026</b>. Sin ese filtro compararías tres años de préstamos contra uno de metas.</p>`,k:`En 2026, ¿<b>cuántas agencias</b> cumplieron o superaron su meta (100 % o más)?`,a:cnt(4),h:['Tabla con agencia y % Cumplimiento, con el filtro en 2026.','Si todas salen arriba de 200 %, falta el filtro de año.','Son 4: Santa Ana, Santa Tecla, Escalón y Usulután.'],w:`Y la campeona, con <b>${P1(A.metaU)} %</b>, es… <b>Usulután</b>. La agencia más premiada es la que está quemando la cartera. Ahí está tu historia.`},
+{id:'5.5',t:'Entregar como profesional',c:'Diseño del tablero',s:`Arriba:   3 o 4 tarjetas con lo esencial
+Centro:   la tendencia
+Abajo:    dónde está el problema
+Lateral:  segmentaciones`,b:`<p>Arma una página que Marta pueda proyectar. Orden de lectura: de arriba a la izquierda hacia abajo a la derecha.</p><ul><li>Un título que diga la <b>conclusión</b>, no el tema. “La mora casi se triplicó en un año” en lugar de “Análisis de mora”.</li><li>Un color de acento para lo malo y grises para lo demás.</li><li>Todo alineado y con espacio entre gráficas.</li></ul><p>La app no puede ver tu tablero, así que aquí te revisas tú. Sé honesto: esta página va para tu portafolio.</p>`,k:`Termina tu página y marca cada punto cuando esté listo.`,a:{list:['Tarjetas con Saldo actual, % Mora, Total prestado y % Cumplimiento','Línea de % Mora por mes','Barras de % Mora por agencia, ordenadas','Matriz agencia por producto con color de fondo','Segmentaciones de año y zona','El título dice la conclusión','Alguien que no sabe del tema lo entendió en menos de un minuto']},h:['Empieza por las tarjetas y la línea; lo demás se acomoda alrededor.','Usa Formato → Alinear para que todo quede parejo.','Enséñaselo a alguien de tu casa sin explicarle nada y pregúntale qué entendió.'],w:`Toma una captura y guárdala. Es la primera pieza real de tu portafolio.`}]},
+{n:6,title:'El culpable',rank:'Investigador de Riesgo',intro:`<p>Ya sabes cuándo, dónde y en qué producto. Falta el <b>por qué</b>, que es por lo que de verdad le pagan a un analista.</p><blockquote>“Tenemos una política: nadie aprueba préstamos con score menor a 600 sin permiso del comité. Revisa si se está cumpliendo.” — Marta</blockquote>`,o:[
+{id:'6.1',t:'Bandas de score',c:'SWITCH',s:`Banda =
+SWITCH(TRUE(),
+    saldos[score] < 600, "1. Menos de 600",
+    saldos[score] < 680, "2. De 600 a 679",
+    "3. 680 o más")`,b:`<p><code>SWITCH(TRUE(), …)</code> es el <code>CASE WHEN</code> de DAX: revisa las condiciones en orden y se queda con la primera que se cumpla. Lo último, sin condición, es el <code>ELSE</code>.</p><p>Aquí sí necesitas una <b>columna calculada</b>, no una medida, porque quieres usarla como categoría en el eje. Clic derecho en <code>saldos</code> → <b>Nueva columna</b>.</p><p>El “1.”, “2.”, “3.” es un truco para que se ordenen bien.</p>`,k:`Haz barras de <code>[% Mora]</code> por <code>Banda</code>. ¿Qué % de mora tienen los préstamos con score <b>menor a 600</b>?`,a:pct(A.b600),h:['Tiene que ser Nueva columna, dentro de la tabla saldos.','Quita los filtros de fecha.',`${P1(A.b600)} %.`],w:`${P1(A.b600)} % contra ${P1(A.b680)} % en los de 680 o más. El score sí funciona. El problema es que alguien no le hizo caso.`},
+{id:'6.2',t:'La firma que se repite',c:'Contar con condición',s:`Bajo política =
+CALCULATE([Préstamos], prestamos[score] < 600)`,b:`<p>Juntas dos cosas que ya sabes: <code>CALCULATE</code> y una medida que cuenta. Ponla en barras por <code>ejecutivos[ejecutivo]</code>, ordenado de mayor a menor.</p><p>En las auditorías se busca la <b>concentración</b>: que muchos errores estén repartidos es normal; que se junten en una persona es una señal.</p>`,k:`¿Qué <b>ejecutivo</b> aprobó más préstamos con score menor a 600?`,a:{t:['mauricio landaverde','landaverde']},h:['Usa la tabla prestamos, no saldos: quieres contar préstamos, no fotos mensuales.','Es de la agencia Usulután.','Mauricio Landaverde.'],w:`Mauricio Landaverde aprobó <b>${A.l600} de los ${A.n600}</b>. Los demás tienen 5 o menos cada uno.`},
+{id:'6.3',t:'El tamaño del daño',c:'ALL y el porcentaje del total',s:`Vencida 90 =
+VAR ultima = MAX(saldos[fecha_corte])
+RETURN CALCULATE(SUM(saldos[saldo]),
+    saldos[fecha_corte] = ultima, saldos[dias_mora] > 90)
+
+% del total =
+DIVIDE([Vencida 90], CALCULATE([Vencida 90], ALL(ejecutivos)))`,b:`<p>Con más de 90 días de atraso, un préstamo pasa a <b>cartera vencida</b>: es la parte más difícil de recuperar.</p><p><code>ALL(ejecutivos)</code> <b>quita el filtro</b> de ejecutivo. Así el número de arriba es de una persona y el de abajo es del banco entero. Es la receta para cualquier “porcentaje del total”.</p>`,k:`¿Qué % de la cartera vencida a más de 90 días del banco es de <b>Landaverde</b>?`,a:pct(A.vL),h:['Tabla con ejecutivo y % del total.','Si todos salen 100 %, falta el ALL.',`${P1(A.vL)} %.`],w:`<b>${P1(A.vL)} %</b>. Un ejecutivo de dieciséis concentra casi dos tercios de la cartera vencida del banco.`},
+{id:'6.4',t:'Qué se hace con esto',c:'De dato a decisión',s:`Hallazgo → Causa → Recomendación → Cuánto vale`,b:`<p>Encontrar al culpable es la mitad del trabajo. Antes de recomendar, pregúntate por qué lo hizo.</p><p>Landaverde ganaba un <b>bono por volumen</b> prestado, sin importar si le pagaban. Nadie revisó el score porque la agencia siempre cumplía la meta.</p><p>Una buena recomendación ataca la <b>causa</b>, no solo a la persona. Si nada cambia, el próximo ejecutivo hará lo mismo.</p>`,k:`¿Cuál es la mejor recomendación para la junta?`,a:{o:['Despedir a Landaverde y seguir igual','Subir la meta de las demás agencias para compensar','Que el sistema bloquee scores menores a 600 sin comité, y pagar el bono según lo que se cobra','Dejar de dar préstamos de consumo en todo el país'],c:2},h:['¿Cuál evita que vuelva a pasar con otra persona?','Una opción cambia el control y también el incentivo.','La tercera: bloqueo en el sistema y bono según lo cobrado.'],w:`Cambia el control y el incentivo a la vez. Así se escribe la última lámina de una presentación.`}]},
+{n:7,title:'Nivel profesional',rank:'Analista de BI',intro:`<p>Lo que falta es lo que diferencia a quien hizo un curso de quien puede trabajar mañana en un equipo de BI: conectar con la base real, controlar quién ve qué y publicar.</p>`,o:[
+{id:'7.1',t:'Donde se junta todo',c:'De SQL a Power BI',s:`Obtener datos → SQL Server → Opciones avanzadas
+→ pegar tu consulta SELECT`,b:`<p>En un banco no te dan archivos CSV. Te conectas a la base de datos, y ahí el SQL que ya sabes entra directo: puedes pegar tu consulta y Power BI trae solo el resultado.</p><p><b>¿Qué va en SQL y qué va en Power BI?</b></p><ul><li><b>SQL</b>: filtrar años viejos, unir tablas, quitar columnas. Todo lo que <b>reduzca</b> lo que viaja.</li><li><b>Power Query</b>: limpieza fina y archivos sueltos.</li><li><b>DAX</b>: los cálculos que cambian según lo que el usuario filtre.</li></ul>`,k:`La base tiene 80 millones de transacciones desde 2010 y tu tablero solo usa 2026. ¿Qué haces?`,a:{o:['Traer todo y filtrar con una segmentación','Filtrar 2026 en la consulta SQL, antes de traer los datos','Traer todo y ocultar las filas viejas con DAX','Exportar a Excel y borrar a mano'],c:1},h:['Piensa en cuánto dato viaja en cada caso.','Mientras más temprano filtres, mejor.','Filtrar en la consulta SQL.'],w:`Filtra lo antes posible, lo más cerca posible de la base. Esa respuesta también sirve en entrevistas.`},
+{id:'7.2',t:'Cada quien ve lo suyo',c:'Seguridad por filas',s:`Modelado → Administrar roles → Crear
+Tabla agencias:   [agencia] = "Santa Ana"
+Modelado → Ver como → elegir el rol`,b:`<p>El gerente de Santa Ana no debe ver los datos de Escalón. En vez de hacer ocho tableros, haces uno solo con <b>seguridad a nivel de filas</b> (RLS).</p><p>Un rol es un filtro que se aplica siempre y que el usuario no puede quitar. Como <code>agencias</code> está conectada con los hechos, el filtro baja a todo el modelo.</p>`,k:`Crea el rol de Santa Ana y usa <b>Ver como</b>. Sin otros filtros, ¿cuánto muestra <code>[Total prestado]</code>?`,a:usd(A.staAna),h:['El filtro va en la tabla agencias.','Quita el filtro de año y usa Modelado → Ver como.',`${N0(A.staAna)}.`],w:`Un tablero, ocho gerentes, cada uno con lo suyo. Al publicarlo, a cada rol le asignas correos.`},
+{id:'7.3',t:'Antes de publicar',c:'Publicar y proteger',s:`Inicio → Publicar → área de trabajo
+Servicio de Power BI → Actualización programada`,b:`<p>Publicar sube tu tablero al servicio web de Power BI. Ahí se comparte y se actualiza solo a la hora que elijas. Necesitas una cuenta de trabajo o de estudio.</p><p>Existe la opción <b>Publicar en la web</b>, que crea un enlace <b>público</b>: cualquiera con el link puede ver los datos, sin contraseña.</p>`,k:`Quieres mostrar en tu portafolio un tablero que hiciste en tu pasantía en un banco. ¿Qué haces?`,a:{o:['Publicar en la web; total, nadie va a encontrar el link','Quitar los nombres de clientes y publicarlo','Rehacerlo con datos inventados o públicos, y mostrar ese','Mandarlo por WhatsApp solo a reclutadores'],c:2},h:['Los datos no son tuyos, son del banco.','Quitar nombres no basta: los montos y las agencias siguen siendo información confidencial.','Rehacerlo con datos inventados.'],w:`Exacto. Por eso este caso usa un banco inventado: tu tablero de Cartera en Rojo lo puedes enseñar sin problema.`},
+{id:'7.4',t:'Jefe final: ¿y si no hubiera pasado?',boss:1,c:'Sin ayuda',s:`Tú decides la fórmula`,b:`<p>En la junta alguien levanta la mano:</p><blockquote>“¿Y cómo estaría la mora del banco si quitamos los préstamos de Landaverde?”</blockquote><p>No hay ejemplo. Tienes todo lo necesario: <code>CALCULATE</code>, una medida que ya hiciste y una condición. Pista gratis: en DAX, “diferente de” se escribe igual que en SQL.</p>`,k:`¿Qué <b>% de mora</b> tendría hoy la cartera <b>sin</b> los préstamos de Mauricio Landaverde?`,a:pct(A.sinL),h:['Usa CALCULATE sobre [% Mora].','La condición va en ejecutivos[ejecutivo] con <>.','CALCULATE([% Mora], ejecutivos[ejecutivo] <> "Mauricio Landaverde")'],w:`Bajaría de ${P1(A.mora)} % a <b>${P1(A.sinL)} %</b>, casi como estaba antes. No era el mercado ni la economía: era un incentivo mal puesto.`}]}
+]};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PY=COURSE.lang==='py', LV=COURSE.levels, FLAT=LV.flatMap(L=>L.o.map(o=>Object.assign(o,{L})));
+let S={done:{},hints:{},seen:{},drafts:{}}; try{const r=localStorage.getItem(COURSE.key);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(COURSE.key,JSON.stringify(S));}catch(e){}};
+let cur=0,tab='schema',busy=false;
+const ok=o=>!!S.done[o.id], lvOk=L=>L.o.every(ok), lvOpen=L=>L.n===1||lvOk(LV[L.n-2]), firstOpen=()=>{const i=FLAT.findIndex(o=>!ok(o));return i<0?FLAT.length-1:i;}, reach=i=>i<=firstOpen()||ok(FLAT[i]);
+const rank=()=>{let r='Inicio';for(const L of LV)if(lvOk(L))r=L.rank;return r;};
+/* colores */
+const RE=PY?/("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(#[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b(print|len|sum|range|round|sorted|list|dict|str|int|float|max|min|abs|enumerate|zip|read_csv|merge|groupby|agg|head|mean|median|sort_values|drop_duplicates|fillna|isna|to_datetime|where|plot|barh|title|show|nunique|quantile|corr)\b(?=\s*\()|\b(and|as|def|elif|else|False|for|from|if|import|in|is|lambda|None|not|or|pass|return|True|while|with|try|except|break|continue|class)\b/g
+ :/("[^"\n]*"?)|(\/\/[^\n]*|--[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Z]{2,}(?:\.[A-Z]+)?)\b(?=\s*[\(:])|\b(VAR|RETURN|IF|THEN|ELSE|END|TRUE|FALSE|SELECT|FROM|WHERE)\b/g;
+function hl(s){let o='',l=0,m;RE.lastIndex=0;while((m=RE.exec(s))){if(!m[0]){RE.lastIndex++;continue;}o+=esc(s.slice(l,m.index))+`<span class="${m[1]?'str':m[2]?'com':m[3]?'num':m[4]?'fn':'kw'}">${esc(m[0])}</span>`;l=m.index+m[0].length;}return o+esc(s.slice(l));}
+/* portada */
+function home(){
+  const T=esc(COURSE.title); $('#hTitle').innerHTML=T.replace(COURSE.accent,`<span>${COURSE.accent}</span>`); $('#hLead').textContent=COURSE.lead; $('#hHow').innerHTML=COURSE.how; $('#zipBtn').classList.toggle('hidden',PY);
+  const d=FLAT.filter(ok).length; $('#startBtn').textContent=d?(d===FLAT.length?'Ver el caso cerrado':'Continuar'):'Abrir el expediente';
+  $('#stats').innerHTML=`<div><b>${LV.length}</b>niveles</div><div><b>${FLAT.length}</b>misiones</div><div><b>${d}</b>resueltas</div>`;
+  $('#levels').innerHTML=LV.map(L=>{const n=L.o.filter(ok).length,op=lvOpen(L),dn=lvOk(L);return `<button class="lv ${dn?'done':op?'open':'locked'}" data-lv="${L.n}" ${op?'':'disabled'}><span class="num">${String(L.n).padStart(2,'0')}</span><h3>${esc(L.title)}</h3><small>${dn?'Resuelto · '+esc(L.rank):op?`${n} de ${L.o.length} misiones`:'Bloqueado'}</small><span class="bar"><i style="width:${n/L.o.length*100}%"></i></span></button>`;}).join('');
+}
+function show(v){for(const i of['home','game'])$('#'+i).classList.toggle('hidden',i!==v);window.scrollTo(0,0);}
+function openLv(n){const L=LV[n-1],i=FLAT.findIndex(o=>o.L===L&&!ok(o));goTo(i>=0?i:FLAT.indexOf(L.o[0]));show('game');if(!S.seen[n])brief(L);}
+/* misión */
+function goTo(i,keep){
+  if(!reach(i))return; cur=i; const o=FLAT[i],L=o.L,d=FLAT.filter(ok).length;
+  $('#lvTitle').innerHTML=`Nivel ${L.n} · ${esc(L.title)}<small>${esc(COURSE.label)}</small>`; $('#progTxt').textContent=`${d} de ${FLAT.length} misiones`; $('#progBar').style.width=d/FLAT.length*100+'%'; $('#rankChip').textContent='Rango: '+rank();
+  $('#dots').innerHTML=L.o.map(x=>{const j=FLAT.indexOf(x);return `<button data-go="${j}" class="${j===i?'cur':''} ${ok(x)?'ok':''}" ${reach(j)?'':'disabled'} aria-label="Misión ${x.id}">${x.id}</button>`;}).join('');
+  $('#objEyebrow').textContent=`Misión ${o.id}${ok(o)?' · resuelta':''}`;
+  if(keep)return;
+  $('#objTitle').textContent=o.t; $('#objTask').innerHTML=o.k;
+  $('#tut').innerHTML=`<h4>${o.boss?'Jefe final':'Nueva herramienta'}</h4><h3>${esc(o.c)}</h3><pre class="syntax"><code>${hl(o.s)}</code></pre>${o.b}${o.ex?`<div class="ex"><div class="eyebrow">Ejemplo (adáptalo, no lo copies)</div><pre><code>${hl(o.ex)}</code></pre><div class="row"><button id="exBtn">Correr ejemplo</button></div><div id="exOut"></div></div>`:''}`;
+  hints(); $('#out').innerHTML='';$('#feedback').innerHTML=''; work(o); pane();
+}
+function hints(){const o=FLAT[cur],n=S.hints[o.id]||0,l=['Pista 1','Pista 2','Casi la respuesta'];
+  $('#hintBtns').innerHTML=l.map((x,k)=>`<button class="${k<n?'':'ghost'}" data-hint="${k}" ${k>n?'disabled':''}>${x}</button>`).join('');
+  $('#hintBox').innerHTML=o.h.slice(0,n).map((h,k)=>`<div class="hint"><b>${l[k]}:</b> ${k===2&&PY?`<pre><code>${hl(h)}</code></pre>`:esc(h)}</div>`).join('');}
+function work(o){
+  const w=$('#work'),a=o.a;
+  if(PY){
+    w.innerHTML=`<label for="code" class="eyebrow" style="display:block;margin-bottom:6px">Editor de Python</label><div class="ed"><pre id="codeHl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div><div class="toolbar"><button class="primary" id="runBtn">Correr</button><button id="sendPy">Entregar</button><button class="ghost" id="resetCode">Código inicial</button></div>`;
+    const ta=$('#code'),pre=$('#codeHl'),sync=()=>{pre.innerHTML=hl(ta.value)+'\n';ta.style.height='auto';ta.style.height=Math.max(190,ta.scrollHeight+2)+'px';};
+    ta.value=S.drafts[o.id]??o.start; ta.oninput=()=>{S.drafts[o.id]=ta.value;save();sync();};
+    ta.onkeydown=e=>{const s=ta.selectionStart;
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}
+      else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.oninput();}
+      else if(e.key==='Enter'&&!e.isComposing){const ln=ta.value.slice(0,s).split('\n').pop(),ind=ln.match(/^ */)[0]+(/:\s*$/.test(ln)?'    ':'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');ta.oninput();}}};
+    $('#runBtn').onclick=()=>run();$('#sendPy').onclick=deliver;$('#resetCode').onclick=()=>{ta.value=o.start;ta.oninput();};
+    sync();if(document.fonts)document.fonts.ready.then(sync);window.onresize=sync;return;
+  }
+  if(a.o){const idx=a.o.map((_,i)=>i).sort((x,y)=>((x*7+o.id.charCodeAt(0)+3)%5)-((y*7+o.id.charCodeAt(0)+3)%5));
+    w.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Elige una</div><div class="opts">${idx.map(i=>`<button data-opt="${i}">${esc(a.o[i])}</button>`).join('')}</div><div class="toolbar"><button class="primary" id="send">Responder</button></div>`;}
+  else if(a.list){const m=S.drafts[o.id]||{};w.innerHTML=`<div class="chk">${a.list.map((t,i)=>`<label><input type="checkbox" data-ck="${i}" ${m[i]||ok(o)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div><div class="toolbar"><button class="primary" id="send">Listo, lo terminé</button></div>`;}
+  else w.innerHTML=`<label for="ans" class="eyebrow">Tu resultado en ${esc(COURSE.tool)}</label><div class="answer"><input id="ans" autocomplete="off" enterkeyhint="send" placeholder="${a.n!==undefined?'Escribe el número':'Escribe el nombre'}"><button class="primary" id="send">Enviar respuesta</button></div>`;
+  $('#send').onclick=answer; const i=$('#ans'); if(i)i.onkeydown=e=>{if(e.key==='Enter')answer();};
+}
+function fb(c,h){const f=$('#feedback');f.innerHTML=`<div class="msg ${c}" role="alert">${h}</div>`;setTimeout(()=>f.scrollIntoView({block:'center',behavior:'smooth'}),60);}
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\/-]+/g,' ').trim();
+function num(s){s=String(s).toLowerCase().replace(/[$%\s]|usd/g,'');let k=1;const m=s.match(/(millones|mill\.?|mm|m|mil|k)$/);if(m){k=/^(mil|k)$/.test(m[1])?1e3:1e6;s=s.slice(0,-m[1].length);}
+  if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(',','.');s=s.replace(/,/g,'');return /^-?\d*\.?\d+$/.test(s)?parseFloat(s)*k:NaN;}
+function check(a,v){
+  if(a.n!==undefined){const x=num(v);if(isNaN(x))return'Escribe solo el número, por ejemplo 1234.5';const tol=a.abs!==undefined?a.abs:Math.abs(a.n)*a.rel;
+    if(Math.abs(x-a.n)<=tol+1e-9)return'';if(a.abs===.11&&Math.abs(x*100-a.n)<=.11)return'Vas bien, pero escríbelo como porcentaje: 0.25 es 25.';if(Math.abs(x/100-a.n)<=tol)return'Te sale 100 veces más grande. Revisa la configuración regional (misión 1.1).';return'No es ese número. Revisa los filtros que tienes puestos o pide una pista.';}
+  const n=norm(v);if(a.t)return a.t.some(t=>norm(t)===n)?'':'No es esa. Revisa cómo está ordenada tu tabla o pide una pista.';
+  return a.all.every(t=>n.includes(norm(t)))?'':'No es esa combinación. Recuerda escribir las dos partes.';}
+function answer(){const o=FLAT[cur],a=o.a;
+  if(a.o){const s=$('.opts .sel');if(!s)return fb('info','Elige una opción primero.');return +s.dataset.opt===a.c?solve(o):fb('err','No es la mejor opción. Lee otra vez la explicación.');}
+  if(a.list){const f=a.list.length-document.querySelectorAll('[data-ck]:checked').length;return f?fb('info',f===1?'Te falta 1 punto por marcar.':`Te faltan ${f} puntos por marcar.`):solve(o);}
+  const v=$('#ans').value;if(!v.trim())return;const m=check(a,v);m?fb('err',esc(m)):solve(o);}
+/* python */
+let pyP=null; const V='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/', FILES=['clientes','agencias','productos','ejecutivos','prestamos','saldos','metas'];
+const HELP=`
+import sys, io, base64, os, re, traceback
+os.environ["MPLBACKEND"]="AGG"
+def _show(v):
+    if v is None: return ""
+    try:
+        import pandas as pd
+        if isinstance(v,(pd.DataFrame,pd.Series)): return v.to_string(max_rows=30)
+    except ImportError: pass
+    if type(v).__module__=="numpy" and getattr(v,"ndim",1)==0: v=v.item()
+    return repr(v)
+def _figs():
+    if "matplotlib.pyplot" not in sys.modules: return []
+    import matplotlib.pyplot as plt
+    out=[]
+    for n in plt.get_fignums():
+        b=io.BytesIO(); plt.figure(n).savefig(b,format="png",dpi=110,bbox_inches="tight"); out.append(base64.b64encode(b.getvalue()).decode())
+    return out
+def _close():
+    if "matplotlib.pyplot" in sys.modules:
+        import matplotlib.pyplot as plt
+        plt.close("all")
+def _num(x):
+    import numbers
+    return isinstance(x,numbers.Number) and not isinstance(x,bool) or type(x).__module__=="numpy" and getattr(x,"ndim",1)==0 and type(x).__name__ not in("bool_","bool","str_")
+def _cmp(u,r,tol):
+    if u is None or u is Ellipsis: return "La variable respuesta está vacía."
+    if type(r).__name__=="Series":
+        if type(u).__name__!="Series": return "Se esperaba una serie de pandas con una fila por agencia."
+        a,b=u.to_dict(),r.to_dict()
+        if set(a)!=set(b): return "Los nombres del índice no son los de las agencias."
+        if any(abs(float(a[k])-float(b[k]))>0.051 for k in b): return "Los porcentajes no coinciden. Revisa el filtro de fecha, que uses 0 a 100 y el redondeo."
+        x=[float(i) for i in u.tolist()]
+        return "" if all(x[i]>=x[i+1] for i in range(len(x)-1)) else "Los números están bien. Falta ordenar de mayor a menor."
+    if isinstance(r,(list,tuple)):
+        if hasattr(u,"tolist"): u=u.tolist()
+        if not isinstance(u,(list,tuple)): return "Se esperaba una lista."
+        if len(u)!=len(r): return "Tu lista tiene %d elementos y se esperaban %d."%(len(u),len(r))
+        for x,y in zip(u,r):
+            m=_cmp(x,y,tol)
+            if m: return m if type(y).__name__=="Series" or x is None else "Algún elemento de la lista no coincide, o el orden no es el pedido."
+        return ""
+    if isinstance(r,str):
+        return "" if str(u).strip().lower()==r.lower() else "No es ese nombre."
+    if not _num(u): return "Se esperaba un número y respuesta es de tipo "+type(u).__name__+"."
+    u,r=float(u),float(r)
+    if abs(u-r)<=max(1e-6,abs(r)*tol): return ""
+    if r and abs(u*100-r)<=abs(r)*tol: return "Vas bien, pero guárdalo de 0 a 100: multiplica por 100."
+    return "No es ese número. Revisa el filtro o la columna que usaste."
+def _plot(kind,ref):
+    if "matplotlib.pyplot" not in sys.modules: return "Todavía no hay ninguna gráfica."
+    import matplotlib.pyplot as plt
+    if not plt.get_fignums(): return "Todavía no hay ninguna gráfica."
+    near=lambda a,b: len(a)==len(b) and all(abs(float(x)-float(y))<0.06 for x,y in zip(a,b))
+    for n in plt.get_fignums():
+        for ax in plt.figure(n).axes:
+            if kind=="line":
+                good=any(near(list(l.get_ydata()),ref) for l in ax.lines)
+            else:
+                good=near(sorted(p.get_width() for p in ax.patches),sorted(ref))
+            if good:
+                if not ax.get_title().strip(): return "La gráfica está bien. Falta el título."
+                if kind=="barh" and len({p.get_facecolor() for p in ax.patches})<2: return "Falta que una barra tenga un color distinto."
+                return ""
+    return "La gráfica no muestra los datos de pct. Revisa qué pusiste en cada eje."
+`;
+const loadS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s);});
+function getPy(){return pyP||(pyP=(async()=>{await loadS(V+'pyodide.js');const py=await loadPyodide({indexURL:V});
+  await Promise.all(FILES.map(async f=>{const r=await fetch(`datos/${f}.csv`);if(!r.ok)throw Error('datos');py.FS.writeFile(f+'.csv',new Uint8Array(await r.arrayBuffer()));}));
+  py.runPython(HELP);return py;})().catch(e=>{pyP=null;throw e;}));}
+const TIPS=[[/IndentationError|TabError/,'Problema de espacios: lo que va dentro de un for, if o def lleva 4 espacios más.'],[/SyntaxError/,'Hay algo mal escrito. Revisa paréntesis, comillas y los dos puntos al final.'],[/NameError: name '([^']+)'/,m=>`“${m[1]}” no existe. ¿Está mal escrito, le faltan comillas o no lo has creado?`],[/KeyError: (.+)/,m=>`No hay ninguna columna o clave llamada ${m[1]}. Revisa el nombre exacto en la pestaña Datos.`],[/AttributeError/,'Esa función no existe para ese tipo de dato. Revisa cómo se escribe.'],[/TypeError/,'Estás mezclando tipos que no van juntos, o a una función le falta o le sobra algo.'],[/ValueError.*ambiguous/,'Usa & en lugar de and, y pon cada condición entre paréntesis.'],[/FileNotFoundError/,'No encuentro ese archivo. Los nombres están en la pestaña Datos y terminan en .csv'],[/ZeroDivisionError/,'Estás dividiendo entre cero.'],[/ModuleNotFoundError/,'Esa librería no está disponible aquí.']];
+function pyErr(e){const t=String(e.message||e),L=t.trim().split('\n'),last=L.filter(x=>/^\w*(Error|Exception|Interrupt)/.test(x.trim())).pop()||L.pop(),ln=[...t.matchAll(/File "<exec>", line (\d+)/g)].pop();
+  let tip='Algo falló. Lee el mensaje: casi siempre dice qué pasó.';for(const[r,x]of TIPS){const m=t.match(r);if(m){tip=typeof x==='string'?x:x(m);break;}}
+  return `<div class="msg err">${ln?`<b>Línea ${ln[1]}.</b> `:''}${esc(tip)}<small>${esc(last)}</small></div>`;}
+async function exec(code,box){
+  if(busy)return null;busy=true;box.innerHTML='<div class="msg info">Preparando Python. La primera vez tarda, porque descarga el motor…</div>';
+  let py;try{py=await getPy();await py.loadPackagesFromImports(code);}catch(e){busy=false;box.innerHTML=/SyntaxError|IndentationError/.test(e.message||'')?pyErr(e):'<div class="msg err">No pude cargar Python. Revisa tu conexión y presiona Correr otra vez.</div>';return null;}
+  let out='';py.setStdout({batched:s=>{out+=s+'\n';}});py.setStderr({batched:()=>{}});
+  const ns=py.toPy({__name__:'__main__'});
+  try{py.runPython('_close()');const v=await py.runPythonAsync(code,{globals:ns});const f=py.globals.get('_show');const r=f(v);if(v&&v.destroy)v.destroy();
+    const figs=py.runPython('_figs()').toJs();let h=out||r?`<pre class="stdout">${esc((out+(r||'')).slice(0,20000))}</pre>`:'';
+    if(ns.has('respuesta')){const t=f(ns.get('respuesta'));h+=`<p class="count">respuesta = <code>${esc(String(t).slice(0,300))}</code></p>`;}
+    h+=figs.map(b=>`<img class="fig" alt="Tu gráfica" src="data:image/png;base64,${b}">`).join('');
+    box.innerHTML=h||'<p class="count">Corrió sin errores, pero no mostró nada. Usa print() para ver algo.</p>';busy=false;return{py,ns};
+  }catch(e){box.innerHTML=pyErr(e);busy=false;return null;}}
+async function run(){$('#feedback').innerHTML='';S.drafts[FLAT[cur].id]=$('#code').value;save();return exec($('#code').value,$('#out'));}
+async function deliver(){const o=FLAT[cur],code=$('#code').value,r=await run();if(!r||FLAT[cur]!==o)return;const{py,ns}=r;
+  if(o.must&&!o.must.test(code))return fb('info','El resultado podría estar bien, pero falta usar las funciones de esta misión.');
+  if(!o.plot&&!ns.has('respuesta'))return fb('info','Falta guardar tu resultado en una variable llamada <code>respuesta</code>.');
+  let m;try{await py.loadPackagesFromImports(o.sol);const rf=py.toPy({});py.runPython(o.sol,{globals:rf});const ref=rf.get('respuesta');
+    m=o.plot?py.globals.get('_plot')(o.plot,ref):py.globals.get('_cmp')(ns.get('respuesta'),ref,o.tol||1e-4);}catch(e){return fb('err','No pude revisar tu respuesta. Intenta de nuevo.');}
+  m?fb('err',esc(m)):solve(o);}
+/* avance */
+function solve(o){const first=!ok(o);S.done[o.id]=true;save();const L=o.L,i=FLAT.indexOf(o),last=i===FLAT.length-1,end=L.o[L.o.length-1]===o;
+  modal(`<span class="stamp">${first?'¡Lo lograste!':'Resuelta otra vez'}</span><h2>${esc(o.t)}</h2><p>${o.w}</p><div class="acts"><button class="ghost" data-close>Quedarme aquí</button><button class="primary" id="nx">${last?'Cerrar el caso':end?'Terminar el nivel':'Siguiente misión'}</button></div>`);
+  $('#nx').onclick=()=>{closeM();last?finale():end?levelUp(L):(goTo(i+1),window.scrollTo(0,0));};goTo(i,true);$('#rankChip').textContent='Rango: '+rank();}
+function levelUp(L){modal(`<span class="stamp red">Ascenso</span><h2>Nivel ${L.n} completado</h2><p>Nuevo rango: <b>${esc(L.rank)}</b>.</p><p class="uses">${L.o.map(o=>`<span class="chip">${esc(o.c)}</span>`).join(' ')}</p><div class="acts"><button class="ghost" id="mp">Ver el mapa</button>${L.n<LV.length?`<button class="primary" id="nl">Nivel ${L.n+1}: ${esc(LV[L.n].title)}</button>`:''}</div>`);
+  $('#mp').onclick=toMap;const n=$('#nl');if(n)n.onclick=()=>{closeM();openLv(L.n+1);};}
+function brief(L){modal(`<span class="stamp red">Nivel ${L.n}</span><h2>${esc(L.title)}</h2>${L.intro}<div class="acts"><button class="primary" id="goBtn">Empezar</button></div>`);$('#goBtn').onclick=()=>{S.seen[L.n]=true;save();closeM();};}
+function finale(){const h=Object.values(S.hints).reduce((a,b)=>a+b,0);modal(`<span class="stamp">Caso cerrado</span><h2>${esc(LV[LV.length-1].rank)}</h2>${COURSE.final}<p>Usaste <b>${h}</b> pista${h===1?'':'s'} en ${FLAT.length} misiones.</p><div class="acts"><button class="ghost" id="mp">Ver el mapa</button><a class="btn" href="./">Seguir la ruta</a></div>`);$('#mp').onclick=toMap;}
+function toMap(){closeM();home();show('home');}
+function modal(h){$('#modal').innerHTML=h;$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0;const b=$('#modal .primary')||$('#modal button');if(b)b.focus();}
+function closeM(){$('#overlay').classList.add('hidden');}
+const TB=[['prestamos','cada préstamo desembolsado','id_prestamo · id_cliente · id_agencia · id_producto · id_ejecutivo · fecha_desembolso · monto · tasa_anual (0.18 es 18 %) · plazo_meses · score (al aprobar)'],['saldos','foto de cada fin de mes, de enero 2025 a noviembre 2026','fecha_corte · id_prestamo · id_cliente · id_agencia · id_producto · id_ejecutivo · score · saldo (lo que debe) · dias_mora'],['clientes','viene sucia a propósito','id_cliente · nombre · departamento · fecha_nacimiento · ingreso_mensual'],['agencias','8 agencias','id_agencia · agencia · zona · departamento'],['productos','6 productos','id_producto · producto · segmento'],['ejecutivos','16 personas','id_ejecutivo · ejecutivo'],['metas','meta de préstamos por mes de 2026','id_agencia · agencia · una columna por mes']];
+function pane(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#pane').innerHTML=tab==='schema'?(PY?'':`<p class="empty">Ábrelo en tu compu: <b>${location.host+location.pathname.replace(/[^/]*$/,'')}</b></p><div class="dl"><a href="datos/cartera_banco_volcan.zip" download>Todo (.zip)</a></div><br>`)+TB.map(([t,d,c],k)=>`<details class="tbl"><summary>${t}${PY?'.csv':''} <small>${esc(d)}</small></summary><ul>${c.split(' · ').map(x=>`<li><code>${esc(x)}</code></li>`).join('')}</ul></details>`).join('')
+   :FLAT.filter((o,i)=>i<=cur||ok(o)).map(o=>`<details class="ctl"><summary>${esc(o.id)} · ${esc(o.c)}</summary><div><pre><code>${hl(o.s)}</code></pre>${o.b}</div></details>`).join('');}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.lv)openLv(+d.lv);else if(d.go){goTo(+d.go);}else if(d.hint!==undefined){const o=FLAT[cur];S.hints[o.id]=Math.max(S.hints[o.id]||0,+d.hint+1);save();hints();}
+  else if(d.tab){tab=d.tab;pane();}else if(d.opt!==undefined){document.querySelectorAll('.opts button').forEach(b=>b.classList.toggle('sel',b===t));}
+  else if(t.id==='exBtn')exec(FLAT[cur].ex,$('#exOut'));else if(t.hasAttribute('data-close'))closeM();});
+document.addEventListener('change',e=>{if(e.target.dataset.ck!==undefined){const o=FLAT[cur];(S.drafts[o.id]=S.drafts[o.id]||{})[e.target.dataset.ck]=e.target.checked;save();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#goBtn'))closeM();});
+$('#startBtn').onclick=()=>FLAT.every(ok)?finale():openLv(FLAT[firstOpen()].L.n);$('#backBtn').onclick=toMap;
+window.__t={FLAT,goTo,S,check,num,get cur(){return cur;}};
+home();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+
+</body></html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Máquina · Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1113">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#efede8,#0f1113);--panel:light-dark(#ffffff,#171a1e);--panel2:light-dark(#e6e3dc,#1f2328);
+ --ink:light-dark(#15171a,#ecebe7);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#d4d0c7,#2b3036);
+ --red:light-dark(#c9302a,#ff5b4f);--redbg:light-dark(#fbe7e4,#2a1716);--steel:light-dark(#2f5d8a,#8db4dc);--steelbg:light-dark(#e3ecf5,#16212c);
+ --ok:light-dark(#1f7a4d,#5fd49a);--okbg:light-dark(#e2f3ea,#12251b);--code:light-dark(#f6f4ef,#0b0d0f);
+ --kw:light-dark(#2f5d8a,#8db4dc);--str:light-dark(#a3412d,#ffb59a);--com:light-dark(#7c8088,#6b717a);--fn:light-dark(#7a3fa8,#d0a6f5);--num:light-dark(#1f7a4d,#7fdca8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+code,pre,kbd,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+code{background:var(--panel2);padding:.05em .35em;border-radius:4px;font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;font-size:.85em}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600}
+button:hover{border-color:var(--mute)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.kw{color:var(--kw);font-weight:500}.str{color:var(--str)}.com{color:var(--com);font-style:italic}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hidden{display:none!important}
+
+/* ---------- portada ---------- */
+#home .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(44px,7vw,88px);letter-spacing:.01em}
+.hero h1 span{color:var(--red)}
+.hero p.lead{font-size:18px;max-width:34em;color:var(--mute);margin:16px 0 24px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.vault{aspect-ratio:1/1;width:100%;max-width:520px;justify-self:center}
+.vault svg{width:100%;height:100%;display:block}
+.flow{animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;color:var(--mute);font-size:14px}
+.stats b{display:block;font:800 30px/1 "Big Shoulders Display",sans-serif;color:var(--ink)}
+.map h2{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+.map>p{color:var(--mute);margin:0 0 20px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.lv{text-align:left;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.lv .num{font:800 44px/1 "Big Shoulders Display",sans-serif;color:var(--line)}
+.lv.open .num{color:var(--red)}.lv.done .num{color:var(--ok)}
+.lv h3{font-size:24px}
+.lv small{color:var(--mute);font-weight:500}
+.lv .bar{height:6px;background:var(--panel2);border-radius:3px;margin-top:auto;overflow:hidden}
+.lv .bar i{display:block;height:100%;background:var(--red)}
+.lv.done .bar i{background:var(--ok)}
+.lv.locked{opacity:.55}
+
+/* ---------- juego ---------- */
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:8px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{font-size:24px;flex:1 1 220px}
+.top h2 small{display:block;font:500 13px/1.2 "IBM Plex Sans",sans-serif;color:var(--mute)}
+.rank{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.prog{flex:1 1 160px;max-width:260px;font-size:13px;color:var(--mute)}
+.prog div{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .4s}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;padding:18px max(3vw,12px);max-width:1500px;margin:0 auto;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,24px)}
+.card+.card{margin-top:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dots button{min-height:36px;min-width:52px;padding:0 10px;font-size:13px}
+.dots button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots button.ok{border-color:var(--ok);color:var(--ok)}
+.obj h3{font-size:clamp(28px,3vw,36px);margin:2px 0 12px}
+.eyebrow{font-size:13px;color:var(--mute);font-weight:600}
+.task{background:var(--redbg);border-radius:10px;padding:14px 16px;font-size:17px}
+.uses{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.chip{font:500 12.5px/1 "IBM Plex Mono",monospace;padding:7px 9px;border-radius:6px;background:var(--panel2);border:0;min-height:0;color:var(--ink)}
+.tut h4{margin:0 0 4px;font-size:13px;color:var(--steel);font-weight:600}
+.tut h3{font-size:30px;margin-bottom:10px}
+.tut .syntax{border-color:var(--steel);background:var(--steelbg)}
+.tut p,.tut li{margin:.5em 0}
+.tut ul,.tut ol{padding-left:1.2em}
+.ex{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.ex .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ex .row span{color:var(--mute);font-size:14px;flex:1 1 200px}
+.mini{border-collapse:collapse;margin:8px 0;font-size:14px}.mini td{padding:4px 12px 4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px}.flow span{font:500 13px/1 "IBM Plex Mono",monospace;background:var(--steelbg);color:var(--steel);padding:7px 9px;border-radius:6px}
+.flow span+span::before{content:"→ ";color:var(--mute)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.chain span{background:var(--panel2);border-radius:8px;padding:8px 12px;font:600 14px/1.25 "IBM Plex Mono",monospace}
+.chain small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.chain i{width:22px;height:2px;background:var(--red);position:relative}.chain i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--red)}
+blockquote{margin:12px 0;padding:12px 16px;border-radius:10px;background:var(--panel2)}
+.hints{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hint{background:var(--panel2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:15px}
+.hint b{color:var(--steel)}
+
+.console{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:12px}
+.ed{position:relative}
+.ed{background:var(--code);border-radius:10px}#codeHl,textarea#code{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;line-height:1.55;tab-size:2;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0}#codeHl{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--ink);background:transparent;border-color:transparent}textarea#code{display:block;position:relative;z-index:1;width:100%;min-height:170px;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--ink);-webkit-text-fill-color:transparent}textarea#code::placeholder{color:var(--mute);-webkit-text-fill-color:var(--mute)}textarea#code::selection{background:rgba(120,150,200,.35)}#codeHl .fn{color:var(--fn)}#codeHl .num{color:var(--num)}#codeHl .kw{font-weight:inherit}#codeHl .com{font-style:normal}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.toolbar .sp{flex:1}
+.toolbar small{color:var(--mute)}
+.msg{border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px}
+.msg.err{background:var(--redbg)}.msg.err small{display:block;color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
+.msg.ok{background:var(--okbg)}.msg.info{background:var(--steelbg);border:2px solid var(--steel)}.msg.err:not(:has(small)){border:2px solid var(--red)}
+.res{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.res table{border-collapse:collapse;width:100%;font:13.5px/1.4 "IBM Plex Mono",monospace}
+.res th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;white-space:nowrap}
+.res td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.res td.n{text-align:right}.res td.null{color:var(--mute)}
+.count{font-size:13px;color:var(--mute);margin:6px 2px}
+.answer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.answer input{flex:1 1 200px;min-height:44px;font:16px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel);color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink)}
+.pane{padding-top:12px;max-height:420px;overflow:auto}
+.tbl{border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.tbl summary{padding:10px 12px;font:600 15px "IBM Plex Mono",monospace;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.tbl summary small{font:400 13px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.tbl ul{list-style:none;margin:0;padding:0 12px 10px}
+.tbl li{padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.tbl li code{background:none;padding:0;font-weight:500}
+.tbl li em{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
+.tbl li div{color:var(--mute);font-size:13px}
+.ctl{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ctl summary{padding:10px 12px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ctl>div{padding:0 12px 10px;font-size:15px}
+.clue{padding:10px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:10px}
+.clue b{font-family:"IBM Plex Mono",monospace;color:var(--red);flex:none}
+.empty{color:var(--mute);font-size:15px}
+
+/* ---------- ventanas ---------- */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--panel);border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:clamp(20px,3vw,32px);border:1px solid var(--line);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.modal{animation:none}}
+.modal h2{font-size:clamp(34px,5vw,50px);margin:4px 0 12px}
+.modal .stamp{display:inline-block;border:3px solid var(--ok);color:var(--ok);font:800 18px/1 "Big Shoulders Display",sans-serif;padding:6px 12px;border-radius:6px;transform:rotate(-3deg)}
+.modal .stamp.red{border-color:var(--red);color:var(--red)}
+.modal .newclue{background:var(--panel2);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.modal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.loading{min-height:60vh;display:grid;place-items:center;text-align:center;color:var(--mute)}
+
+@media (max-width:980px){.play{grid-template-columns:minmax(0,1fr)}.console{position:static}}
+@media (max-width:600px){#home .hero{grid-template-columns:minmax(0,1fr)}.vault{max-width:320px;order:-1}.top .prog{max-width:none}textarea#code,#codeHl{font-size:16px}}
+
+.how{background:var(--steelbg);border-radius:10px;padding:14px 16px;margin:0 0 20px;max-width:38em}
+.hero .cta a.btn,.dl a,a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+a.btn:focus-visible,a:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.pic{width:100%;max-width:480px;justify-self:center}.pic svg{width:100%;height:auto;display:block}
+.num0{color:var(--num)}.fn{color:var(--fn)}pre .num{color:var(--num)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:12px 14px;font-weight:500;line-height:1.4}.opts button.sel{border-color:var(--steel);background:var(--steelbg)}
+.chk{display:grid;gap:4px}.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--ok)}
+.stdout{white-space:pre;overflow:auto;max-height:340px;margin:8px 0}.fig{width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0}
+.dl{display:flex;gap:8px;flex-wrap:wrap}.dl a{font:500 13px "IBM Plex Mono",monospace;padding:0 12px}
+.hint pre{margin:6px 0 0}.answer .btnrow{flex-basis:100%}
+.dots .cur.ok{color:var(--bg);background:var(--ok);border-color:var(--ok)}
+h3{overflow-wrap:anywhere}
+@media (max-width:980px){.console{max-height:none;overflow:visible;position:static}.pane{max-height:none}}
+
+</style>
+</head>
+<body>
+<main id="home">
+  <section class="hero band"><div>
+      <h1 id="hTitle"></h1><p class="lead" id="hLead"></p><p class="how" id="hHow"></p>
+      <div class="cta"><button class="primary" id="startBtn"></button><a class="btn" href="./">← Ruta completa</a><a class="btn hidden" id="zipBtn" href="datos/cartera_banco_volcan.zip" download>Descargar los datos</a></div>
+      <div class="stats" id="stats"></div>
+    </div><div class="pic" aria-hidden="true"><svg viewBox="0 0 360 340"><path d="M30 20V310H345" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M40 60C120 66 150 120 190 180S270 290 340 296" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="60" r="8" fill="var(--red)"/><circle cx="85" cy="60" r="8" fill="var(--red)"/><circle cx="112" cy="60" r="8" fill="var(--red)"/><circle cx="150" cy="60" r="8" fill="var(--red)"/><circle cx="205" cy="60" r="8" fill="var(--red)"/><circle cx="170" cy="296" r="8" fill="var(--mute)"/><circle cx="215" cy="296" r="8" fill="var(--mute)"/><circle cx="240" cy="296" r="8" fill="var(--mute)"/><circle cx="262" cy="296" r="8" fill="var(--mute)"/><circle cx="290" cy="296" r="8" fill="var(--mute)"/><circle cx="318" cy="296" r="8" fill="var(--mute)"/></svg></div></section>
+  <section class="band map wrap"><h2>Expediente del caso</h2><p>Los niveles se abren en orden. Puedes volver a cualquiera que ya resolviste.</p><div class="levels" id="levels"></div></section>
+</main>
+<main id="game" class="hidden">
+  <header class="top"><button class="ghost" id="backBtn">← Mapa</button><h2 id="lvTitle"></h2><div class="prog"><span id="progTxt"></span><div><i id="progBar"></i></div></div><span class="rank" id="rankChip"></span></header>
+  <div class="play">
+    <section>
+      <div class="card obj"><div class="dots" id="dots"></div><div class="eyebrow" id="objEyebrow"></div><h3 id="objTitle"></h3><div class="task" id="objTask"></div></div>
+      <div class="card tut" id="tut"></div>
+      <div class="card"><div class="eyebrow" style="margin-bottom:8px">¿Te trabaste? Las pistas van de menos a más directas.</div><div class="hints" id="hintBtns"></div><div id="hintBox"></div></div>
+    </section>
+    <section class="console"><div class="card">
+      <div id="work"></div><div id="out"></div><div id="feedback"></div>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="schema">Datos</button><button role="tab" data-tab="controls">Lo aprendido</button></div><div class="pane" id="pane"></div>
+    </div></section>
+  </div>
+</main>
+<div class="overlay hidden" id="overlay"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
+<script>const A={"filas": 2100, "total": 25400050.0, "depS": 50, "depL": 10, "cliS": 1281, "cli": 1240, "nul": 58, "metF": 88, "cal": 1096, "t25": 8937650.0, "t26": 9789350.0, "tkPyme": 27468.119266055044, "consumo": 6427750.0, "saldo": 17682628.55, "saldoMal": 276652226.21000004, "mora": 9.383847912136343, "moraM": 1659310.97, "ytd": 5791350.0, "q26": 2345300.0, "q25": 1943000.0, "oct": 9.679729738591544, "sep": 7.061983391105864, "ene": 2.855895195563923, "mora25": 3.4735231840369933, "usu": 31.889929090511494, "usuCon": 48.89777020124427, "sta": 20.543241352583536, "staN": 1, "b600": 60.64701957305147, "b680": 0.8806726640609157, "n600": 166, "l600": 133, "v90": 833503.26, "vL": 65.15476256205643, "sinL": 3.9803850431239884, "staAna": 2710400.0, "porCli": 25324.077766699902, "metaU": 135.02368966538347, "crec": 20.70509521358723};
+const COURSE={key:'python-v1',lang:'py',n:4,tool:'Python',title:'La Máquina',accent:'Máquina',label:'Caso 0152 · Banco Volcán',
+lead:'Caso 4. La junta quiere que esto no vuelva a pasar. Aprendes Python desde cero, analizas la misma cartera con pandas y terminas con un modelo que avisa qué préstamo se va a caer.',
+how:'Todo corre aquí mismo, en el celular o en la compu, sin instalar nada. La primera vez descarga el motor de Python (unos 20 MB; el nivel 7 pide unos 25 MB más), así que mejor con wifi. Después queda guardado.',
+final:`<p>Entregas la función que arma el reporte de cualquier mes en un segundo y un modelo que ordena los préstamos por riesgo. Lo que en Power BI hacías a mano cada mes, ahora corre solo.</p><p>Marta te pide que se lo enseñes al resto del equipo.</p>`,
+levels:[
+{n:1,title:'Hablar Python',rank:'Aprendiz de Python',intro:`<p>Python es el lenguaje que más se pide en datos después de SQL, y el que abre las puertas mejor pagadas. Ya programaste con Gurobi, así que esto te va a sonar.</p><p><b>Regla del caso:</b> guarda siempre tu resultado final en una variable llamada <code>respuesta</code>. Presiona <b>Correr</b> para probar y <b>Entregar</b> para que la revise.</p>`,o:[
+{id:'1.1',t:'El interés de un mes',c:'Variables y operaciones',s:`nombre = valor
++  -  *  /     # operaciones
+**             # potencia
+print(algo)    # mostrar en pantalla`,b:`<p>Una <b>variable</b> es una caja con nombre. Se crea con <code>=</code>, sin declarar el tipo.</p><ul><li>El texto va entre comillas: <code>"Escalón"</code></li><li>Los números van solos: <code>12000</code></li><li>Lo que va después de <code>#</code> es un comentario</li></ul><p><code>print()</code> muestra algo mientras trabajas. Úsalo todo el tiempo.</p>`,ex:`precio = 250
+cantidad = 4
+total = precio * cantidad
+print(total)`,k:`Un préstamo de <b>$12,000</b> tiene una tasa <b>anual</b> de <b>18 %</b>. Calcula cuánto interés genera en <b>un mes</b>.`,start:`monto = 12000
+tasa_anual = 0.18
+
+respuesta = `,sol:`respuesta = 12000*0.18/12`,h:['La tasa es anual. ¿Cuántos meses tiene un año?','Monto por tasa, dividido entre 12.','respuesta = monto * tasa_anual / 12'],w:`180 dólares al mes solo de interés. Guardaste datos con nombre y los combinaste: eso es programar.`},
+{id:'1.2',t:'Una fila de pagos',c:'Listas',s:`lista = [10, 20, 30]
+lista[0]      # el primero: 10
+lista[-1]     # el último: 30
+len(lista)    # cuántos hay
+sum(lista)    # la suma`,b:`<p>Una <b>lista</b> guarda varios valores en orden, entre corchetes.</p><p><b>Python cuenta desde 0</b>: el primer elemento es <code>[0]</code>. Es el error número uno de todos los que empiezan.</p><p>Con <code>sum</code> y <code>len</code> sacas un promedio, porque Python no trae la función promedio suelta.</p>`,ex:`edades = [22, 35, 41]
+print(edades[0])
+print(sum(edades))`,k:`Calcula el <b>promedio</b> de estos pagos.`,start:`pagos = [310, 295, 310, 0, 310, 150]
+
+respuesta = `,sol:`p=[310,295,310,0,310,150]
+respuesta = sum(p)/len(p)`,h:['Promedio es suma entre cantidad.','Usa sum() y len() sobre la misma lista.','respuesta = sum(pagos) / len(pagos)'],w:`229.17. Hay un mes en 0 y uno a medias: un cliente que empieza a fallar.`},
+{id:'1.3',t:'Revisar uno por uno',c:'for e if',s:`for x in lista:
+    if x > 100:
+        # esto se repite
+        # si se cumple`,b:`<p><code>for</code> recorre la lista y repite el bloque con cada elemento. <code>if</code> ejecuta algo solo si se cumple la condición.</p><p>En Python <b>los espacios importan</b>: lo que va dentro de un <code>for</code> o un <code>if</code> lleva 4 espacios más a la derecha. Si no, da <code>IndentationError</code>. No olvides los dos puntos al final.</p><p>Para contar se usa un <b>contador</b>: empieza en 0 y le sumas 1 con <code>n += 1</code>.</p><p>Comparaciones: <code>==</code> igual (son dos), <code>!=</code> distinto, <code>&lt;=</code>, <code>&gt;=</code>.</p>`,ex:`n = 0
+for edad in [15, 22, 17, 30]:
+    if edad >= 18:
+        n += 1
+print(n)`,k:`Cuenta cuántos préstamos tienen <b>más de 30</b> días de mora.`,start:`dias = [0, 45, 30, 90, 0, 60, 15, 120, 30]
+
+n = 0
+# tu código aquí
+
+respuesta = n`,sol:`respuesta = len([d for d in [0,45,30,90,0,60,15,120,30] if d>30])`,h:['30 no cuenta, porque pide más de 30.','for d in dias: y adentro un if que sume 1.','for d in dias:\n    if d > 30:\n        n += 1'],w:`Son 4. Es lo mismo que <code>SUM(CASE WHEN dias &gt; 30 THEN 1 ELSE 0 END)</code>, contado a mano.`},
+{id:'1.4',t:'Tu propia herramienta',c:'Funciones',s:`def nombre(dato):
+    if condicion:
+        return "A"
+    elif otra:
+        return "B"
+    else:
+        return "C"`,b:`<p>Una <b>función</b> es una receta que escribes una vez y usas cuando quieras. <code>def</code> la crea, el <b>parámetro</b> es lo que recibe y <code>return</code> es lo que devuelve.</p><p><code>elif</code> es “si no, prueba con esto”. Python revisa en orden y se queda con la primera que se cumpla, como el <code>CASE</code>.</p>`,ex:`def saludo(nombre):
+    return "Hola, " + nombre
+
+print(saludo("Marta"))`,k:`Escribe <code>riesgo(score)</code> que devuelva <code>"Alto"</code> si el score es menor a 600, <code>"Medio"</code> si es menor a 680 y <code>"Bajo"</code> en los demás casos.`,start:`def riesgo(score):
+    # tu código aquí
+    pass
+
+respuesta = [riesgo(550), riesgo(600), riesgo(679), riesgo(720)]`,sol:`respuesta = ["Alto","Medio","Medio","Bajo"]`,h:['600 exacto ya no es Alto: la condición es menor, no menor o igual.','if score < 600, elif score < 680, else.','def riesgo(score):\n    if score < 600:\n        return "Alto"\n    elif score < 680:\n        return "Medio"\n    else:\n        return "Bajo"'],w:`Esta es la política del banco convertida en código. Ya nadie puede “olvidarse” de aplicarla.`},
+{id:'1.5',t:'Ficha del cliente',c:'Diccionarios',s:`d = {"clave": valor}
+d["clave"]            # leer
+d["nueva"] = 5        # agregar
+for k, v in d.items():  # recorrer`,b:`<p>Una lista se busca por posición; un <b>diccionario</b> se busca por <b>nombre</b>. Es ideal para una ficha o para una tabla de equivalencias.</p><p>Con <code>.items()</code> recorres cada clave junto con su valor.</p>`,ex:`cliente = {"nombre": "Ana", "score": 710}
+print(cliente["score"])
+cliente["zona"] = "Oriente"`,k:`Guarda en una <b>lista</b> los nombres de las agencias con mora <b>mayor a 5</b>.`,start:`mora = {"Escalón": 3.6, "Santa Ana": 8.2, "San Miguel": 1.0, "Usulután": 31.9}
+
+respuesta = []
+# tu código aquí`,sol:`respuesta = ["Santa Ana","Usulután"]`,h:['Recorre con for agencia, valor in mora.items():','Para agregar a una lista se usa respuesta.append(algo).','for agencia, valor in mora.items():\n    if valor > 5:\n        respuesta.append(agencia)'],w:`Con variables, listas, condiciones, funciones y diccionarios ya tienes la base. Ahora viene lo divertido.`}]},
+{n:2,title:'pandas',rank:'Domador de Tablas',intro:`<p><b>pandas</b> es Excel y SQL dentro de Python. Trabaja con tablas llamadas <b>DataFrames</b>, y casi todo lo que sabes de SQL tiene su equivalente.</p><p>Los mismos siete archivos del Caso 3 ya están cargados aquí: solo tienes que leerlos.</p>`,o:[
+{id:'2.1',t:'Leer un archivo',c:'read_csv y shape',s:`import pandas as pd
+df = pd.read_csv("archivo.csv")
+df.head()     # primeras 5 filas
+df.shape      # (filas, columnas)
+df.columns    # nombres`,b:`<p><code>import pandas as pd</code> trae la librería y le pone el apodo <code>pd</code>. Todo el mundo usa ese apodo.</p><p>Lo primero con cualquier tabla nueva es mirarla: <code>head()</code> para ver cómo es y <code>shape</code> para saber el tamaño.</p><p>Archivos disponibles: <code>clientes.csv</code>, <code>agencias.csv</code>, <code>productos.csv</code>, <code>ejecutivos.csv</code>, <code>prestamos.csv</code>, <code>saldos.csv</code>, <code>metas.csv</code>.</p>`,ex:`import pandas as pd
+agencias = pd.read_csv("agencias.csv")
+print(agencias.head())`,k:`Lee <code>saldos.csv</code> y guarda cuántas <b>filas</b> tiene.`,start:`import pandas as pd
+
+`,sol:`import pandas as pd
+respuesta = len(pd.read_csv("saldos.csv"))`,h:['shape devuelve dos números: filas y columnas. Quieres el primero.','df.shape[0] o len(df).','saldos = pd.read_csv("saldos.csv")\nrespuesta = saldos.shape[0]'],w:`27,106 filas leídas en un instante. Excel ya empezaría a sufrir.`},
+{id:'2.2',t:'Una columna',c:'Seleccionar columnas',s:`df["monto"]              # una columna
+df[["monto", "score"]]   # varias
+df["monto"].mean()       # promedio
+# sum() min() max() median() count()`,b:`<p>Con un corchete y el nombre sacas una columna; con doble corchete, varias. Es el <code>SELECT</code>.</p><p>Sobre una columna puedes llamar funciones con punto. <code>df.describe()</code> te da todas las estadísticas de un golpe.</p>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+print(p["monto"].max())`,k:`¿Cuál es el <b>score promedio</b> de todos los préstamos?`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+
+`,sol:`import pandas as pd
+respuesta = pd.read_csv("prestamos.csv")["score"].mean()`,h:['Es una sola columna y una función.','La función de promedio es mean().','respuesta = prestamos["score"].mean()'],w:`Es tu <code>SELECT AVG(score) FROM prestamos</code>.`},
+{id:'2.3',t:'Filtrar filas',c:'Filtros',s:`df[df["score"] < 600]
+
+# dos condiciones: & es Y, | es O
+df[(df["score"] < 600) & (df["monto"] > 5000)]`,b:`<p>Es el <code>WHERE</code>. Se lee así: “de <code>df</code>, dame las filas donde <code>score</code> es menor a 600”.</p><p>Dos reglas que todos olvidan:</p><ul><li>Se usa <code>&amp;</code> y <code>|</code>, no <code>and</code> ni <code>or</code>.</li><li>Cada condición va entre <b>paréntesis</b>.</li></ul>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+largos = p[p["plazo_meses"] > 60]
+print(len(largos))`,k:`¿Cuántos préstamos tienen score <b>menor a 600</b> y además monto <b>mayor a 10,000</b>?`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+
+`,sol:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+respuesta = len(p[(p["score"]<600)&(p["monto"]>10000)])`,h:['Dos condiciones unidas con &.','Pon cada condición entre paréntesis y cuenta con len().','f = prestamos[(prestamos["score"] < 600) & (prestamos["monto"] > 10000)]\nrespuesta = len(f)'],w:`Préstamos grandes a clientes que no debían pasar. Mala combinación.`},
+{id:'2.4',t:'Los más grandes',c:'Ordenar y cortar',s:`df.sort_values("monto", ascending=False)
+df.head(5)
+df["columna"].tolist()   # convertir a lista`,b:`<p>Es el <code>ORDER BY … DESC LIMIT 5</code>. En pandas se van encadenando pasos con puntos, y se lee de izquierda a derecha.</p>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+print(p.sort_values("score").head(3))`,k:`Guarda en una <b>lista</b> los <code>id_prestamo</code> de los <b>3 préstamos de mayor monto</b>, del mayor al menor.`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+
+`,sol:`import pandas as pd
+respuesta = pd.read_csv("prestamos.csv").sort_values("monto",ascending=False).head(3)["id_prestamo"].tolist()`,h:['Ordena, corta y al final saca la columna.','ascending=False es de mayor a menor.','respuesta = prestamos.sort_values("monto", ascending=False).head(3)["id_prestamo"].tolist()'],w:`Leer, seleccionar, filtrar y ordenar: ya puedes contestar la mitad de las preguntas de un jefe.`}]},
+{n:3,title:'Limpiar',rank:'Limpiador de Datos',intro:`<p>En la vida real, limpiar se lleva la mayor parte del tiempo. Vas a repetir la limpieza que hiciste en Power Query, pero con código que se puede volver a correr mil veces.</p>`,o:[
+{id:'3.1',t:'Texto parejo',c:'str.strip y str.title',s:`df["col"].str.strip()   # quita espacios
+df["col"].str.title()   # San Miguel
+df["col"].nunique()     # cuántos distintos`,b:`<p><code>.str</code> aplica funciones de texto a toda la columna. Puedes encadenarlas.</p><p>Para que el cambio se guarde tienes que <b>asignarlo</b>: <code>df["col"] = df["col"].str.strip()</code>. Si no lo asignas, se pierde.</p><p><code>nunique()</code> es el <code>COUNT(DISTINCT col)</code>.</p>`,ex:`import pandas as pd
+c = pd.read_csv("clientes.csv")
+print(c["departamento"].nunique())`,k:`Limpia <code>departamento</code> y guarda cuántos valores <b>distintos</b> quedan.`,start:`import pandas as pd
+clientes = pd.read_csv("clientes.csv")
+
+`,sol:`import pandas as pd
+respuesta = int(pd.read_csv("clientes.csv")["departamento"].str.strip().str.title().nunique())`,must:/strip|title|lower|upper/,h:['Son dos funciones encadenadas y al final nunique().','Cada una lleva su propio .str','clientes["departamento"] = clientes["departamento"].str.strip().str.title()\nrespuesta = clientes["departamento"].nunique()'],w:`De 50 a 10, igual que en Power Query. Dos caminos, mismo resultado: así se valida un trabajo.`},
+{id:'3.2',t:'Duplicados y vacíos',c:'drop_duplicates e isna',s:`df.drop_duplicates("id")   # una fila por id
+df["col"].isna().sum()     # cuántos vacíos`,b:`<p><code>drop_duplicates("columna")</code> deja la primera fila de cada valor. Recuerda asignarlo.</p><p>En pandas lo vacío se llama <code>NaN</code>. <code>isna()</code> da verdadero o falso por fila y <code>sum()</code> cuenta los verdaderos, porque valen 1.</p>`,ex:`import pandas as pd
+c = pd.read_csv("clientes.csv")
+print(c["id_cliente"].duplicated().sum())`,k:`Quita los clientes repetidos y guarda cuántos <b>no tienen</b> <code>ingreso_mensual</code>.`,start:`import pandas as pd
+clientes = pd.read_csv("clientes.csv")
+
+`,sol:`import pandas as pd
+respuesta = int(pd.read_csv("clientes.csv").drop_duplicates("id_cliente")["ingreso_mensual"].isna().sum())`,h:['Primero duplicados, después vacíos.','El orden importa: si cuentas antes, te salen de más.','clientes = clientes.drop_duplicates("id_cliente")\nrespuesta = clientes["ingreso_mensual"].isna().sum()'],w:`58, el mismo número que en Power BI.`},
+{id:'3.3',t:'Rellenar con criterio',c:'fillna y la mediana',s:`med = df["col"].median()
+df["col"] = df["col"].fillna(med)`,b:`<p>A veces no puedes dejar vacíos, por ejemplo para un modelo. Lo habitual es rellenar con la <b>mediana</b>, el valor de en medio, y no con el promedio: unos pocos clientes muy ricos suben el promedio y te engañan.</p><p>Siempre escribe en tu reporte que rellenaste y con qué.</p>`,ex:`import pandas as pd
+s = pd.Series([1, 2, None, 4])
+print(s.fillna(0))`,k:`Sin duplicados, rellena <code>ingreso_mensual</code> con la <b>mediana</b> y guarda el <b>promedio</b> resultante.`,start:`import pandas as pd
+clientes = pd.read_csv("clientes.csv").drop_duplicates("id_cliente")
+
+`,sol:`import pandas as pd
+x = pd.read_csv("clientes.csv").drop_duplicates("id_cliente")["ingreso_mensual"]
+respuesta = x.fillna(x.median()).mean()`,h:['Calcula la mediana antes de rellenar.','median(), luego fillna(), luego mean().','med = clientes["ingreso_mensual"].median()\nrespuesta = clientes["ingreso_mensual"].fillna(med).mean()'],w:`Sabes rellenar y, sobre todo, sabes explicar por qué elegiste la mediana.`},
+{id:'3.4',t:'Fechas de verdad',c:'to_datetime y .dt',s:`df["fecha"] = pd.to_datetime(df["fecha"])
+df["fecha"].dt.year
+df["fecha"].dt.month`,b:`<p>Las fechas llegan como texto. <code>to_datetime</code> las convierte y después <code>.dt</code> te da el año, el mes o el día. Es el <code>strftime</code> de SQL, más cómodo.</p>`,ex:`import pandas as pd
+f = pd.to_datetime(pd.Series(["2026-03-15"]))
+print(f.dt.month)`,k:`¿Cuánto <b>monto</b> se desembolsó en <b>2026</b>?`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+
+`,sol:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+respuesta = p[pd.to_datetime(p["fecha_desembolso"]).dt.year==2026]["monto"].sum()`,h:['Convierte la fecha, filtra el año y suma.','El filtro es prestamos["fecha_desembolso"].dt.year == 2026','prestamos["fecha_desembolso"] = pd.to_datetime(prestamos["fecha_desembolso"])\nrespuesta = prestamos[prestamos["fecha_desembolso"].dt.year == 2026]["monto"].sum()'],w:`9,789,350: el mismo total de tu tarjeta de Power BI.`}]},
+{n:4,title:'Analizar',rank:'Analista Python',intro:`<p>Aquí pandas deja de ser un reemplazo de Excel. Agrupar, unir y crear columnas son las tres operaciones que vas a usar todos los días.</p>`,o:[
+{id:'4.1',t:'Agrupar',c:'groupby',s:`df.groupby("col")["valor"].sum()
+.sort_values(ascending=False)
+.index[0]     # el nombre del primero`,b:`<p>Es el <code>GROUP BY</code>. Se lee: “agrupa por esta columna, toma esta otra y súmala”.</p><p>El resultado es una serie: a la izquierda quedan los nombres del grupo (el <b>índice</b>) y a la derecha los valores.</p>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+print(p.groupby("id_producto")["monto"].mean())`,k:`¿Qué <code>id_ejecutivo</code> tiene <b>más préstamos</b>? Guarda el id.`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+
+`,sol:`import pandas as pd
+respuesta = int(pd.read_csv("prestamos.csv").groupby("id_ejecutivo")["id_prestamo"].count().idxmax())`,h:['Aquí no sumas, cuentas: count().','Ordena de mayor a menor y toma el primer índice.','g = prestamos.groupby("id_ejecutivo")["id_prestamo"].count()\nrespuesta = g.sort_values(ascending=False).index[0]'],w:`El 16. Todavía es solo un número: falta unirlo con su nombre.`},
+{id:'4.2',t:'Unir tablas',c:'merge',s:`a.merge(b, on="id")                # INNER JOIN
+a.merge(b, on="id", how="left")    # LEFT JOIN`,b:`<p><code>merge</code> es el <code>JOIN</code>. Con <code>on</code> dices la columna en común y con <code>how</code> el tipo. Lo que ya aprendiste de JOIN y LEFT JOIN funciona igual.</p><p>Después de unir, revisa el número de filas. Si creció, tu llave está repetida.</p>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+a = pd.read_csv("agencias.csv")
+print(p.merge(a, on="id_agencia").head(3))`,k:`Une préstamos con ejecutivos y guarda el <b>nombre</b> de quien aprobó más préstamos con score <b>menor a 600</b>.`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+ejecutivos = pd.read_csv("ejecutivos.csv")
+
+`,sol:`import pandas as pd
+p = pd.read_csv("prestamos.csv").merge(pd.read_csv("ejecutivos.csv"),on="id_ejecutivo")
+respuesta = p[p["score"]<600].groupby("ejecutivo")["id_prestamo"].count().idxmax()`,h:['Unir, filtrar, agrupar, contar, ordenar.','Agrupa por la columna ejecutivo después del merge.','df = prestamos.merge(ejecutivos, on="id_ejecutivo")\nmalos = df[df["score"] < 600]\nrespuesta = malos.groupby("ejecutivo")["id_prestamo"].count().sort_values(ascending=False).index[0]'],w:`Mauricio Landaverde otra vez. Tres herramientas distintas, una misma conclusión.`},
+{id:'4.3',t:'Columna nueva',c:'np.where',s:`import numpy as np
+df["en_mora"] = np.where(df["dias"] > 30, df["saldo"], 0)`,b:`<p>Para crear una columna, asígnala: <code>df["nueva"] = …</code>.</p><p><code>np.where(condición, si_sí, si_no)</code> es el <code>IF</code> de Excel aplicado a toda la columna de golpe. Es mucho más rápido que un <code>for</code>.</p>`,ex:`import pandas as pd
+import numpy as np
+p = pd.read_csv("prestamos.csv")
+p["grande"] = np.where(p["monto"] > 20000, 1, 0)
+print(p["grande"].sum())`,k:`En el corte <code>2026-11-30</code>, ¿qué <b>porcentaje</b> del saldo está en préstamos con más de 30 días de mora? Guárdalo de 0 a 100.`,start:`import pandas as pd
+import numpy as np
+saldos = pd.read_csv("saldos.csv")
+hoy = saldos[saldos["fecha_corte"] == "2026-11-30"].copy()
+
+`,sol:`import pandas as pd
+s = pd.read_csv("saldos.csv"); h = s[s["fecha_corte"]=="2026-11-30"]
+respuesta = h[h["dias_mora"]>30]["saldo"].sum()/h["saldo"].sum()*100`,h:['Crea la columna en_mora y divide su suma entre la suma del saldo.','Multiplica por 100 al final.','hoy["en_mora"] = np.where(hoy["dias_mora"] > 30, hoy["saldo"], 0)\nrespuesta = hoy["en_mora"].sum() / hoy["saldo"].sum() * 100'],w:`9.38 %. El <code>.copy()</code> que venía puesto evita una advertencia muy famosa de pandas al modificar un pedazo de otra tabla.`},
+{id:'4.4',t:'Todo junto',c:'agg con varias medidas',s:`t = df.groupby("agencia").agg(
+    saldo=("saldo", "sum"),
+    mora=("en_mora", "sum")
+)
+t["pct"] = t["mora"] / t["saldo"] * 100`,b:`<p><code>agg</code> calcula varias cosas a la vez. A la izquierda va el nombre nuevo y a la derecha la columna con su función.</p><p>Después puedes operar entre columnas del resultado, como con los CTE encadenados.</p>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+print(p.groupby("id_producto").agg(
+    n=("id_prestamo", "count"),
+    promedio=("monto", "mean")))`,k:`Al corte <code>2026-11-30</code>, calcula el % de mora <b>por agencia</b> y guarda en <code>respuesta</code> el <b>nombre</b> de la agencia que está en <b>segundo</b> peor lugar.`,start:`import pandas as pd
+import numpy as np
+saldos = pd.read_csv("saldos.csv")
+agencias = pd.read_csv("agencias.csv")
+hoy = saldos[saldos["fecha_corte"] == "2026-11-30"].merge(agencias, on="id_agencia")
+
+`,sol:`import pandas as pd
+s = pd.read_csv("saldos.csv"); h = s[s["fecha_corte"]=="2026-11-30"].merge(pd.read_csv("agencias.csv"),on="id_agencia")
+m = h[h["dias_mora"]>30].groupby("agencia")["saldo"].sum()/h.groupby("agencia")["saldo"].sum()
+respuesta = m.sort_values(ascending=False).index[1]`,h:['Crea en_mora, agrupa con agg y calcula pct.','El segundo lugar es index[1], porque se cuenta desde 0.','hoy["en_mora"] = np.where(hoy["dias_mora"] > 30, hoy["saldo"], 0)\nt = hoy.groupby("agencia").agg(saldo=("saldo","sum"), mora=("en_mora","sum"))\nt["pct"] = t["mora"] / t["saldo"] * 100\nrespuesta = t.sort_values("pct", ascending=False).index[1]'],w:`Santa Ana. Y ya sabes que dos tercios de su mora vienen de un solo préstamo hipotecario, no de la agencia entera.`}]},
+{n:5,title:'Dibujar',rank:'Narrador Visual',intro:`<p>Con <b>matplotlib</b> haces gráficas con código. Sirve para reportes automáticos y para explorar rápido sin abrir otro programa.</p><p>En este nivel no necesitas <code>respuesta</code>: la app revisa tu gráfica.</p>`,o:[
+{id:'5.1',t:'La línea que sube',c:'plt.plot',s:`import matplotlib.pyplot as plt
+plt.plot(x, y)
+plt.title("Título")
+plt.ylabel("Eje")
+plt.show()`,b:`<p><code>plt.plot</code> dibuja una línea. Una serie de pandas ya trae las etiquetas en el índice y los números en los valores, así que usas <code>serie.index</code> y <code>serie.values</code>.</p><p>El título debe decir la conclusión. Si las fechas se enciman, usa <code>plt.xticks(rotation=90)</code>.</p>`,ex:`import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [2, 4, 9])
+plt.title("Ejemplo")
+plt.show()`,k:`Grafica en una línea el <b>% de mora de cada corte</b> y ponle <b>título</b>. La serie <code>pct</code> ya está calculada.`,start:`import pandas as pd
+import matplotlib.pyplot as plt
+s = pd.read_csv("saldos.csv")
+s["en_mora"] = s["saldo"].where(s["dias_mora"] > 30, 0)
+g = s.groupby("fecha_corte")[["en_mora", "saldo"]].sum()
+pct = g["en_mora"] / g["saldo"] * 100
+
+`,plot:'line',sol:`import pandas as pd
+s = pd.read_csv("saldos.csv"); s["m"]=s["saldo"].where(s["dias_mora"]>30,0)
+g = s.groupby("fecha_corte")[["m","saldo"]].sum()
+respuesta = (g["m"]/g["saldo"]*100).tolist()`,h:['Usa pct.index y pct.values.','No olvides plt.title().','plt.plot(pct.index, pct.values)\nplt.title("La mora casi se triplicó en un año")\nplt.xticks(rotation=90)\nplt.show()'],w:`Se ve clarito: plana en 2025 y disparada en 2026.`},
+{id:'5.2',t:'Señalar al culpable',c:'plt.barh y color',s:`colores = ["red" if cond else "gray" for x in lista]
+plt.barh(nombres, valores, color=colores)`,b:`<p><code>plt.barh</code> hace barras horizontales. Si ordenas de menor a mayor, la más grande queda arriba.</p><p>Lo que va entre corchetes con un <code>for</code> adentro se llama <b>list comprehension</b>: crea una lista en una línea. Aquí genera un color por barra, para resaltar solo la importante.</p>`,ex:`import matplotlib.pyplot as plt
+plt.barh(["A", "B"], [3, 7], color=["gray", "red"])
+plt.title("Ejemplo")
+plt.show()`,k:`Haz barras horizontales del <b>% de mora por agencia</b>, con <b>título</b> y con <b>una barra de color distinto</b> para la peor. La serie <code>pct</code> ya viene ordenada.`,start:`import pandas as pd
+import matplotlib.pyplot as plt
+s = pd.read_csv("saldos.csv").merge(pd.read_csv("agencias.csv"), on="id_agencia")
+s = s[s["fecha_corte"] == "2026-11-30"]
+s["en_mora"] = s["saldo"].where(s["dias_mora"] > 30, 0)
+g = s.groupby("agencia")[["en_mora", "saldo"]].sum()
+pct = (g["en_mora"] / g["saldo"] * 100).sort_values()
+
+`,plot:'barh',sol:`import pandas as pd
+s = pd.read_csv("saldos.csv"); s = s[s["fecha_corte"]=="2026-11-30"].copy(); s["m"]=s["saldo"].where(s["dias_mora"]>30,0)
+g = s.groupby("id_agencia")[["m","saldo"]].sum()
+respuesta = (g["m"]/g["saldo"]*100).tolist()`,h:['La condición del color puede ser v == pct.max().','colores = ["red" if v == pct.max() else "gray" for v in pct.values]','colores = ["red" if v == pct.max() else "gray" for v in pct.values]\nplt.barh(pct.index, pct.values, color=colores)\nplt.title("Usulután concentra la mora")\nplt.show()'],w:`Un color para lo que importa y gris para el resto. El ojo va directo.`}]},
+{n:6,title:'¿Será casualidad?',rank:'Analista Estadístico',intro:`<p>Tú ya sabes estadística: hiciste pruebas de hipótesis y regresión en la U. Aquí la usas para contestar la pregunta más incómoda de una junta: <b>“¿y eso no será casualidad?”</b></p>`,o:[
+{id:'6.1',t:'El promedio miente',c:'Media, mediana y percentiles',s:`df["col"].mean()
+df["col"].median()
+df["col"].quantile(0.90)   # percentil 90`,b:`<p>Si la media es mucho mayor que la mediana, hay unos pocos valores enormes jalando el promedio. Pasa siempre con dinero: salarios, montos, ventas.</p><p>El <b>percentil 90</b> es el valor que supera solo el 10 % más alto. Se usa mucho para fijar límites.</p>`,ex:`import pandas as pd
+print(pd.Series([1, 2, 3, 4, 100]).median())`,k:`¿<b>Cuántas veces</b> más grande es la media que la mediana del <code>monto</code>?`,start:`import pandas as pd
+prestamos = pd.read_csv("prestamos.csv")
+
+`,sol:`import pandas as pd
+m = pd.read_csv("prestamos.csv")["monto"]
+respuesta = m.mean()/m.median()`,h:['Es una división.','Media arriba, mediana abajo.','respuesta = prestamos["monto"].mean() / prestamos["monto"].median()'],w:`1.86 veces, casi el doble. Decir “el préstamo promedio es de 12 mil” engaña: la mitad de los préstamos son de 6,500 o menos.`},
+{id:'6.2',t:'Qué va con qué',c:'Correlación',s:`df["a"].corr(df["b"])   # de -1 a 1`,b:`<p>La correlación mide si dos números se mueven juntos. Cerca de 1, suben juntos; cerca de -1, uno sube y el otro baja; cerca de 0, no hay relación <b>lineal</b>.</p><p><b>Correlación no es causa.</b> Que dos cosas se muevan juntas no dice cuál provoca a cuál, ni si hay una tercera detrás.</p>`,ex:`import pandas as pd
+p = pd.read_csv("prestamos.csv")
+print(p["monto"].corr(p["plazo_meses"]))`,k:`Al corte <code>2026-11-30</code>, ¿cuál es la correlación entre <code>score</code> y <code>dias_mora</code>?`,start:`import pandas as pd
+saldos = pd.read_csv("saldos.csv")
+hoy = saldos[saldos["fecha_corte"] == "2026-11-30"]
+
+`,sol:`import pandas as pd
+s = pd.read_csv("saldos.csv"); h = s[s["fecha_corte"]=="2026-11-30"]
+respuesta = h["score"].corr(h["dias_mora"])`,h:['Las dos columnas están en la tabla hoy.','hoy["score"].corr(...)','respuesta = hoy["score"].corr(hoy["dias_mora"])'],w:`Negativa: a mayor score, menos mora. El score contiene información útil, y un modelo la puede aprovechar.`},
+{id:'6.3',t:'Prueba de hipótesis',c:'Comparar dos grupos',s:`p = (x1 + x2) / (n1 + n2)
+ee = (p * (1 - p) * (1/n1 + 1/n2)) ** 0.5
+z = (x1/n1 - x2/n2) / ee`,b:`<p>Es la prueba de dos proporciones que ya conoces. <code>x</code> son los préstamos en mora y <code>n</code> el total de cada grupo.</p><p><code>** 0.5</code> es raíz cuadrada. Si <code>z</code> pasa de <b>1.96</b>, la diferencia es significativa al 95 %: muy difícil que sea casualidad.</p>`,ex:`n1, x1 = 100, 30
+print(x1 / n1)`,k:`Al corte <code>2026-11-30</code>, compara la proporción de préstamos con más de 30 días de mora de <b>Landaverde</b> (id 16) contra <b>todos los demás</b>. Guarda <b>z</b>.`,start:`import pandas as pd
+saldos = pd.read_csv("saldos.csv")
+hoy = saldos[saldos["fecha_corte"] == "2026-11-30"]
+g1 = hoy[hoy["id_ejecutivo"] == 16]
+g2 = hoy[hoy["id_ejecutivo"] != 16]
+
+`,sol:`import pandas as pd
+s = pd.read_csv("saldos.csv"); h = s[s["fecha_corte"]=="2026-11-30"]
+a = h[h["id_ejecutivo"]==16]; b = h[h["id_ejecutivo"]!=16]
+n1,n2 = len(a),len(b); x1,x2 = (a["dias_mora"]>30).sum(),(b["dias_mora"]>30).sum()
+p = (x1+x2)/(n1+n2)
+respuesta = (x1/n1-x2/n2)/(p*(1-p)*(1/n1+1/n2))**0.5`,h:['n1 = len(g1) y x1 = (g1["dias_mora"] > 30).sum()','Haz lo mismo con g2 y copia la fórmula.','n1, n2 = len(g1), len(g2)\nx1 = (g1["dias_mora"] > 30).sum()\nx2 = (g2["dias_mora"] > 30).sum()\np = (x1 + x2) / (n1 + n2)\nee = (p * (1 - p) * (1/n1 + 1/n2)) ** 0.5\nrespuesta = (x1/n1 - x2/n2) / ee'],w:`Muchísimo más que 1.96. Ya puedes contestar en la junta: no, no es casualidad.`}]},
+{n:7,title:'La máquina',rank:'Analista de Datos',intro:`<p>Última etapa. Vas a construir un modelo que aprende de los préstamos pasados para avisar cuáles van a fallar. Es la base del <b>credit scoring</b>.</p><p>Este nivel usa <b>scikit-learn</b>: la primera vez descarga unos 25 MB.</p>`,o:[
+{id:'7.1',t:'La tabla para aprender',c:'Variable objetivo',s:`X = df[["score", "monto"]]   # lo que sabes
+y = df["fallo"]              # lo que quieres predecir`,b:`<p>Un modelo necesita dos cosas: las <b>variables</b> (X), lo que sabes el día que apruebas, y el <b>objetivo</b> (y), lo que pasó después.</p><p>Definimos que un préstamo <b>falló</b> si alguna vez pasó de 60 días de mora.</p><p><b>El error más grave</b> es meter en X algo que solo se sabe después, como el saldo de hoy. El modelo se vería perfecto y no serviría para nada. Se llama <b>fuga de datos</b> (data leakage) y lo preguntan en entrevistas.</p>`,ex:`import pandas as pd
+s = pd.read_csv("saldos.csv")
+print(s.groupby("id_prestamo")["dias_mora"].max().head())`,k:`Calcula la mora máxima de cada préstamo y guarda <b>cuántos préstamos fallaron</b> (alguna vez con más de 60 días).`,start:`import pandas as pd
+saldos = pd.read_csv("saldos.csv")
+
+`,sol:`import pandas as pd
+respuesta = int((pd.read_csv("saldos.csv").groupby("id_prestamo")["dias_mora"].max()>60).sum())`,h:['Agrupa por id_prestamo y toma el máximo.','(serie > 60).sum() cuenta los verdaderos.','peor = saldos.groupby("id_prestamo")["dias_mora"].max()\nrespuesta = (peor > 60).sum()'],w:`Esos son los ejemplos de los que va a aprender la máquina.`},
+{id:'7.2',t:'Entrenar',c:'Regresión logística',s:`from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+X_ent, X_pru, y_ent, y_pru = train_test_split(
+    X, y, test_size=0.3, random_state=7, stratify=y)
+modelo = LogisticRegression(max_iter=1000).fit(X_ent, y_ent)
+prob = modelo.predict_proba(X_pru)[:, 1]`,b:`<p>La <b>regresión logística</b> da una probabilidad de 0 a 1. Es la más usada en bancos porque se puede explicar.</p><p>Se separan los datos: 70 % para <b>entrenar</b> y 30 % para <b>probar</b>. Evaluar con los mismos datos es como dar el examen con las respuestas en la mano.</p><ul><li><code>random_state</code> fija el azar, para que siempre salga igual.</li><li><code>stratify=y</code> mantiene la misma proporción de fallos en las dos partes.</li><li><code>predict_proba(…)[:, 1]</code> es la probabilidad de fallar.</li></ul>`,k:`Entrena el modelo con los parámetros exactos del ejemplo y guarda la <b>probabilidad promedio</b> de fallar en el grupo de prueba.`,start:`import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+p = pd.read_csv("prestamos.csv")
+peor = pd.read_csv("saldos.csv").groupby("id_prestamo")["dias_mora"].max()
+df = p.merge(peor.rename("peor").reset_index(), on="id_prestamo")
+df["fallo"] = (df["peor"] > 60).astype(int)
+df["score_c"] = (df["score"] - 700) / 50     # misma escala para todos
+df["monto_m"] = df["monto"] / 10000
+X = df[["score_c", "monto_m", "tasa_anual"]]
+y = df["fallo"]
+
+`,sol:`%PREP%
+respuesta = float(prob.mean())`,tol:.02,h:['Copia las tres instrucciones del recuadro.','Al final, prob.mean().','X_ent, X_pru, y_ent, y_pru = train_test_split(X, y, test_size=0.3, random_state=7, stratify=y)\nmodelo = LogisticRegression(max_iter=1000).fit(X_ent, y_ent)\nprob = modelo.predict_proba(X_pru)[:, 1]\nrespuesta = prob.mean()'],w:`Acabas de entrenar tu primer modelo de riesgo de crédito.`},
+{id:'7.3',t:'¿Y sirve?',c:'AUC',s:`from sklearn.metrics import roc_auc_score
+roc_auc_score(y_pru, prob)`,b:`<p>No uses “porcentaje de aciertos”. Si solo falla 1 de cada 10, un modelo que diga “nadie falla” acierta 90 % y no sirve de nada.</p><p>El <b>AUC</b> mide otra cosa: si tomas un préstamo que falló y uno que no, ¿qué tan seguido el modelo le da más riesgo al que falló? 0.5 es lanzar una moneda y 1.0 es perfecto. Arriba de 0.7 ya es útil.</p>`,k:`Con el mismo modelo, guarda el <b>AUC</b> en el grupo de prueba.`,start:`import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+
+p = pd.read_csv("prestamos.csv")
+peor = pd.read_csv("saldos.csv").groupby("id_prestamo")["dias_mora"].max()
+df = p.merge(peor.rename("peor").reset_index(), on="id_prestamo")
+df["fallo"] = (df["peor"] > 60).astype(int)
+df["score_c"] = (df["score"] - 700) / 50
+df["monto_m"] = df["monto"] / 10000
+X = df[["score_c", "monto_m", "tasa_anual"]]
+y = df["fallo"]
+X_ent, X_pru, y_ent, y_pru = train_test_split(X, y, test_size=0.3, random_state=7, stratify=y)
+modelo = LogisticRegression(max_iter=1000).fit(X_ent, y_ent)
+prob = modelo.predict_proba(X_pru)[:, 1]
+
+`,sol:`%PREP%
+from sklearn.metrics import roc_auc_score
+respuesta = float(roc_auc_score(y_pru, prob))`,tol:.02,h:['Primero lo real, después la probabilidad.','roc_auc_score(y_pru, prob)','respuesta = roc_auc_score(y_pru, prob)'],w:`0.88: si comparas uno que falló con uno que no, el modelo acierta cuál es más riesgoso 88 de cada 100 veces. Ojo: los datos de este caso son inventados y más ordenados que los reales. En un banco de verdad cuesta mucho más llegar a un buen AUC.`},
+{id:'7.4',t:'Jefe final: que corra solo',boss:1,c:'Automatizar',s:`def reporte(corte):
+    ...
+    return tabla`,b:`<p>Marta te pide lo último:</p><blockquote>“Cada fin de mes me piden la mora por agencia. ¿Puedes hacer algo que lo saque solo, para el mes que yo diga?”</blockquote><p>Escribe la función <code>reporte(corte)</code>. Recibe una fecha como <code>"2026-10-31"</code> y devuelve una <b>serie</b> con el % de mora por <b>nombre de agencia</b>, <b>redondeado a 1 decimal</b> y ordenado de <b>mayor a menor</b>.</p><p>La app la va a probar con <b>dos fechas distintas</b>, así que no escribas la fecha fija adentro.</p>`,k:`Completa la función.`,start:`import pandas as pd
+import numpy as np
+
+def reporte(corte):
+    # tu código aquí
+    pass
+
+print(reporte("2026-10-31"))
+respuesta = [reporte("2026-10-31"), reporte("2025-12-31")]`,sol:`import pandas as pd
+def r(c):
+    s = pd.read_csv("saldos.csv"); s = s[s["fecha_corte"]==c].merge(pd.read_csv("agencias.csv"),on="id_agencia")
+    s["m"] = s["saldo"].where(s["dias_mora"]>30,0)
+    g = s.groupby("agencia")[["m","saldo"]].sum()
+    return (g["m"]/g["saldo"]*100).round(1).sort_values(ascending=False)
+respuesta = [r("2026-10-31"), r("2025-12-31")]`,h:['Es la misión 4.4 metida dentro de una función, con la fecha como parámetro.','Termina con .round(1).sort_values(ascending=False) y no olvides return.','def reporte(corte):\n    s = pd.read_csv("saldos.csv")\n    s = s[s["fecha_corte"] == corte].merge(pd.read_csv("agencias.csv"), on="id_agencia")\n    s["en_mora"] = np.where(s["dias_mora"] > 30, s["saldo"], 0)\n    g = s.groupby("agencia")[["en_mora", "saldo"]].sum()\n    return (g["en_mora"] / g["saldo"] * 100).round(1).sort_values(ascending=False)'],w:`Una tarea de una hora al mes, convertida en una línea. Eso es lo que hace que un analista valga más.`}]}
+]};
+const PREP=`import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+p = pd.read_csv("prestamos.csv")
+peor = pd.read_csv("saldos.csv").groupby("id_prestamo")["dias_mora"].max()
+df = p.merge(peor.rename("peor").reset_index(), on="id_prestamo")
+df["fallo"] = (df["peor"] > 60).astype(int)
+df["score_c"] = (df["score"] - 700) / 50
+df["monto_m"] = df["monto"] / 10000
+X = df[["score_c", "monto_m", "tasa_anual"]]; y = df["fallo"]
+X_ent, X_pru, y_ent, y_pru = train_test_split(X, y, test_size=0.3, random_state=7, stratify=y)
+prob = LogisticRegression(max_iter=1000).fit(X_ent, y_ent).predict_proba(X_pru)[:, 1]`;
+COURSE.levels.forEach(L=>L.o.forEach(o=>{o.sol=o.sol.replace('%PREP%',PREP);}));
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PY=COURSE.lang==='py', LV=COURSE.levels, FLAT=LV.flatMap(L=>L.o.map(o=>Object.assign(o,{L})));
+let S={done:{},hints:{},seen:{},drafts:{}}; try{const r=localStorage.getItem(COURSE.key);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(COURSE.key,JSON.stringify(S));}catch(e){}};
+let cur=0,tab='schema',busy=false;
+const ok=o=>!!S.done[o.id], lvOk=L=>L.o.every(ok), lvOpen=L=>L.n===1||lvOk(LV[L.n-2]), firstOpen=()=>{const i=FLAT.findIndex(o=>!ok(o));return i<0?FLAT.length-1:i;}, reach=i=>i<=firstOpen()||ok(FLAT[i]);
+const rank=()=>{let r='Inicio';for(const L of LV)if(lvOk(L))r=L.rank;return r;};
+/* colores */
+const RE=PY?/("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(#[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b(print|len|sum|range|round|sorted|list|dict|str|int|float|max|min|abs|enumerate|zip|read_csv|merge|groupby|agg|head|mean|median|sort_values|drop_duplicates|fillna|isna|to_datetime|where|plot|barh|title|show|nunique|quantile|corr)\b(?=\s*\()|\b(and|as|def|elif|else|False|for|from|if|import|in|is|lambda|None|not|or|pass|return|True|while|with|try|except|break|continue|class)\b/g
+ :/("[^"\n]*"?)|(\/\/[^\n]*|--[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Z]{2,}(?:\.[A-Z]+)?)\b(?=\s*[\(:])|\b(VAR|RETURN|IF|THEN|ELSE|END|TRUE|FALSE|SELECT|FROM|WHERE)\b/g;
+function hl(s){let o='',l=0,m;RE.lastIndex=0;while((m=RE.exec(s))){if(!m[0]){RE.lastIndex++;continue;}o+=esc(s.slice(l,m.index))+`<span class="${m[1]?'str':m[2]?'com':m[3]?'num':m[4]?'fn':'kw'}">${esc(m[0])}</span>`;l=m.index+m[0].length;}return o+esc(s.slice(l));}
+/* portada */
+function home(){
+  const T=esc(COURSE.title); $('#hTitle').innerHTML=T.replace(COURSE.accent,`<span>${COURSE.accent}</span>`); $('#hLead').textContent=COURSE.lead; $('#hHow').innerHTML=COURSE.how; $('#zipBtn').classList.toggle('hidden',PY);
+  const d=FLAT.filter(ok).length; $('#startBtn').textContent=d?(d===FLAT.length?'Ver el caso cerrado':'Continuar'):'Abrir el expediente';
+  $('#stats').innerHTML=`<div><b>${LV.length}</b>niveles</div><div><b>${FLAT.length}</b>misiones</div><div><b>${d}</b>resueltas</div>`;
+  $('#levels').innerHTML=LV.map(L=>{const n=L.o.filter(ok).length,op=lvOpen(L),dn=lvOk(L);return `<button class="lv ${dn?'done':op?'open':'locked'}" data-lv="${L.n}" ${op?'':'disabled'}><span class="num">${String(L.n).padStart(2,'0')}</span><h3>${esc(L.title)}</h3><small>${dn?'Resuelto · '+esc(L.rank):op?`${n} de ${L.o.length} misiones`:'Bloqueado'}</small><span class="bar"><i style="width:${n/L.o.length*100}%"></i></span></button>`;}).join('');
+}
+function show(v){for(const i of['home','game'])$('#'+i).classList.toggle('hidden',i!==v);window.scrollTo(0,0);}
+function openLv(n){const L=LV[n-1],i=FLAT.findIndex(o=>o.L===L&&!ok(o));goTo(i>=0?i:FLAT.indexOf(L.o[0]));show('game');if(!S.seen[n])brief(L);}
+/* misión */
+function goTo(i,keep){
+  if(!reach(i))return; cur=i; const o=FLAT[i],L=o.L,d=FLAT.filter(ok).length;
+  $('#lvTitle').innerHTML=`Nivel ${L.n} · ${esc(L.title)}<small>${esc(COURSE.label)}</small>`; $('#progTxt').textContent=`${d} de ${FLAT.length} misiones`; $('#progBar').style.width=d/FLAT.length*100+'%'; $('#rankChip').textContent='Rango: '+rank();
+  $('#dots').innerHTML=L.o.map(x=>{const j=FLAT.indexOf(x);return `<button data-go="${j}" class="${j===i?'cur':''} ${ok(x)?'ok':''}" ${reach(j)?'':'disabled'} aria-label="Misión ${x.id}">${x.id}</button>`;}).join('');
+  $('#objEyebrow').textContent=`Misión ${o.id}${ok(o)?' · resuelta':''}`;
+  if(keep)return;
+  $('#objTitle').textContent=o.t; $('#objTask').innerHTML=o.k;
+  $('#tut').innerHTML=`<h4>${o.boss?'Jefe final':'Nueva herramienta'}</h4><h3>${esc(o.c)}</h3><pre class="syntax"><code>${hl(o.s)}</code></pre>${o.b}${o.ex?`<div class="ex"><div class="eyebrow">Ejemplo (adáptalo, no lo copies)</div><pre><code>${hl(o.ex)}</code></pre><div class="row"><button id="exBtn">Correr ejemplo</button></div><div id="exOut"></div></div>`:''}`;
+  hints(); $('#out').innerHTML='';$('#feedback').innerHTML=''; work(o); pane();
+}
+function hints(){const o=FLAT[cur],n=S.hints[o.id]||0,l=['Pista 1','Pista 2','Casi la respuesta'];
+  $('#hintBtns').innerHTML=l.map((x,k)=>`<button class="${k<n?'':'ghost'}" data-hint="${k}" ${k>n?'disabled':''}>${x}</button>`).join('');
+  $('#hintBox').innerHTML=o.h.slice(0,n).map((h,k)=>`<div class="hint"><b>${l[k]}:</b> ${k===2&&PY?`<pre><code>${hl(h)}</code></pre>`:esc(h)}</div>`).join('');}
+function work(o){
+  const w=$('#work'),a=o.a;
+  if(PY){
+    w.innerHTML=`<label for="code" class="eyebrow" style="display:block;margin-bottom:6px">Editor de Python</label><div class="ed"><pre id="codeHl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div><div class="toolbar"><button class="primary" id="runBtn">Correr</button><button id="sendPy">Entregar</button><button class="ghost" id="resetCode">Código inicial</button></div>`;
+    const ta=$('#code'),pre=$('#codeHl'),sync=()=>{pre.innerHTML=hl(ta.value)+'\n';ta.style.height='auto';ta.style.height=Math.max(190,ta.scrollHeight+2)+'px';};
+    ta.value=S.drafts[o.id]??o.start; ta.oninput=()=>{S.drafts[o.id]=ta.value;save();sync();};
+    ta.onkeydown=e=>{const s=ta.selectionStart;
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}
+      else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.oninput();}
+      else if(e.key==='Enter'&&!e.isComposing){const ln=ta.value.slice(0,s).split('\n').pop(),ind=ln.match(/^ */)[0]+(/:\s*$/.test(ln)?'    ':'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');ta.oninput();}}};
+    $('#runBtn').onclick=()=>run();$('#sendPy').onclick=deliver;$('#resetCode').onclick=()=>{ta.value=o.start;ta.oninput();};
+    sync();if(document.fonts)document.fonts.ready.then(sync);window.onresize=sync;return;
+  }
+  if(a.o){const idx=a.o.map((_,i)=>i).sort((x,y)=>((x*7+o.id.charCodeAt(0)+3)%5)-((y*7+o.id.charCodeAt(0)+3)%5));
+    w.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Elige una</div><div class="opts">${idx.map(i=>`<button data-opt="${i}">${esc(a.o[i])}</button>`).join('')}</div><div class="toolbar"><button class="primary" id="send">Responder</button></div>`;}
+  else if(a.list){const m=S.drafts[o.id]||{};w.innerHTML=`<div class="chk">${a.list.map((t,i)=>`<label><input type="checkbox" data-ck="${i}" ${m[i]||ok(o)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div><div class="toolbar"><button class="primary" id="send">Listo, lo terminé</button></div>`;}
+  else w.innerHTML=`<label for="ans" class="eyebrow">Tu resultado en ${esc(COURSE.tool)}</label><div class="answer"><input id="ans" autocomplete="off" enterkeyhint="send" placeholder="${a.n!==undefined?'Escribe el número':'Escribe el nombre'}"><button class="primary" id="send">Enviar respuesta</button></div>`;
+  $('#send').onclick=answer; const i=$('#ans'); if(i)i.onkeydown=e=>{if(e.key==='Enter')answer();};
+}
+function fb(c,h){const f=$('#feedback');f.innerHTML=`<div class="msg ${c}" role="alert">${h}</div>`;setTimeout(()=>f.scrollIntoView({block:'center',behavior:'smooth'}),60);}
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\/-]+/g,' ').trim();
+function num(s){s=String(s).toLowerCase().replace(/[$%\s]|usd/g,'');let k=1;const m=s.match(/(millones|mill\.?|mm|m|mil|k)$/);if(m){k=/^(mil|k)$/.test(m[1])?1e3:1e6;s=s.slice(0,-m[1].length);}
+  if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(',','.');s=s.replace(/,/g,'');return /^-?\d*\.?\d+$/.test(s)?parseFloat(s)*k:NaN;}
+function check(a,v){
+  if(a.n!==undefined){const x=num(v);if(isNaN(x))return'Escribe solo el número, por ejemplo 1234.5';const tol=a.abs!==undefined?a.abs:Math.abs(a.n)*a.rel;
+    if(Math.abs(x-a.n)<=tol+1e-9)return'';if(a.abs===.11&&Math.abs(x*100-a.n)<=.11)return'Vas bien, pero escríbelo como porcentaje: 0.25 es 25.';if(Math.abs(x/100-a.n)<=tol)return'Te sale 100 veces más grande. Revisa la configuración regional (misión 1.1).';return'No es ese número. Revisa los filtros que tienes puestos o pide una pista.';}
+  const n=norm(v);if(a.t)return a.t.some(t=>norm(t)===n)?'':'No es esa. Revisa cómo está ordenada tu tabla o pide una pista.';
+  return a.all.every(t=>n.includes(norm(t)))?'':'No es esa combinación. Recuerda escribir las dos partes.';}
+function answer(){const o=FLAT[cur],a=o.a;
+  if(a.o){const s=$('.opts .sel');if(!s)return fb('info','Elige una opción primero.');return +s.dataset.opt===a.c?solve(o):fb('err','No es la mejor opción. Lee otra vez la explicación.');}
+  if(a.list){const f=a.list.length-document.querySelectorAll('[data-ck]:checked').length;return f?fb('info',f===1?'Te falta 1 punto por marcar.':`Te faltan ${f} puntos por marcar.`):solve(o);}
+  const v=$('#ans').value;if(!v.trim())return;const m=check(a,v);m?fb('err',esc(m)):solve(o);}
+/* python */
+let pyP=null; const V='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/', FILES=['clientes','agencias','productos','ejecutivos','prestamos','saldos','metas'];
+const HELP=`
+import sys, io, base64, os, re, traceback
+os.environ["MPLBACKEND"]="AGG"
+def _show(v):
+    if v is None: return ""
+    try:
+        import pandas as pd
+        if isinstance(v,(pd.DataFrame,pd.Series)): return v.to_string(max_rows=30)
+    except ImportError: pass
+    if type(v).__module__=="numpy" and getattr(v,"ndim",1)==0: v=v.item()
+    return repr(v)
+def _figs():
+    if "matplotlib.pyplot" not in sys.modules: return []
+    import matplotlib.pyplot as plt
+    out=[]
+    for n in plt.get_fignums():
+        b=io.BytesIO(); plt.figure(n).savefig(b,format="png",dpi=110,bbox_inches="tight"); out.append(base64.b64encode(b.getvalue()).decode())
+    return out
+def _close():
+    if "matplotlib.pyplot" in sys.modules:
+        import matplotlib.pyplot as plt
+        plt.close("all")
+def _num(x):
+    import numbers
+    return isinstance(x,numbers.Number) and not isinstance(x,bool) or type(x).__module__=="numpy" and getattr(x,"ndim",1)==0 and type(x).__name__ not in("bool_","bool","str_")
+def _cmp(u,r,tol):
+    if u is None or u is Ellipsis: return "La variable respuesta está vacía."
+    if type(r).__name__=="Series":
+        if type(u).__name__!="Series": return "Se esperaba una serie de pandas con una fila por agencia."
+        a,b=u.to_dict(),r.to_dict()
+        if set(a)!=set(b): return "Los nombres del índice no son los de las agencias."
+        if any(abs(float(a[k])-float(b[k]))>0.051 for k in b): return "Los porcentajes no coinciden. Revisa el filtro de fecha, que uses 0 a 100 y el redondeo."
+        x=[float(i) for i in u.tolist()]
+        return "" if all(x[i]>=x[i+1] for i in range(len(x)-1)) else "Los números están bien. Falta ordenar de mayor a menor."
+    if isinstance(r,(list,tuple)):
+        if hasattr(u,"tolist"): u=u.tolist()
+        if not isinstance(u,(list,tuple)): return "Se esperaba una lista."
+        if len(u)!=len(r): return "Tu lista tiene %d elementos y se esperaban %d."%(len(u),len(r))
+        for x,y in zip(u,r):
+            m=_cmp(x,y,tol)
+            if m: return m if type(y).__name__=="Series" or x is None else "Algún elemento de la lista no coincide, o el orden no es el pedido."
+        return ""
+    if isinstance(r,str):
+        return "" if str(u).strip().lower()==r.lower() else "No es ese nombre."
+    if not _num(u): return "Se esperaba un número y respuesta es de tipo "+type(u).__name__+"."
+    u,r=float(u),float(r)
+    if abs(u-r)<=max(1e-6,abs(r)*tol): return ""
+    if r and abs(u*100-r)<=abs(r)*tol: return "Vas bien, pero guárdalo de 0 a 100: multiplica por 100."
+    return "No es ese número. Revisa el filtro o la columna que usaste."
+def _plot(kind,ref):
+    if "matplotlib.pyplot" not in sys.modules: return "Todavía no hay ninguna gráfica."
+    import matplotlib.pyplot as plt
+    if not plt.get_fignums(): return "Todavía no hay ninguna gráfica."
+    near=lambda a,b: len(a)==len(b) and all(abs(float(x)-float(y))<0.06 for x,y in zip(a,b))
+    for n in plt.get_fignums():
+        for ax in plt.figure(n).axes:
+            if kind=="line":
+                good=any(near(list(l.get_ydata()),ref) for l in ax.lines)
+            else:
+                good=near(sorted(p.get_width() for p in ax.patches),sorted(ref))
+            if good:
+                if not ax.get_title().strip(): return "La gráfica está bien. Falta el título."
+                if kind=="barh" and len({p.get_facecolor() for p in ax.patches})<2: return "Falta que una barra tenga un color distinto."
+                return ""
+    return "La gráfica no muestra los datos de pct. Revisa qué pusiste en cada eje."
+`;
+const loadS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s);});
+function getPy(){return pyP||(pyP=(async()=>{await loadS(V+'pyodide.js');const py=await loadPyodide({indexURL:V});
+  await Promise.all(FILES.map(async f=>{const r=await fetch(`datos/${f}.csv`);if(!r.ok)throw Error('datos');py.FS.writeFile(f+'.csv',new Uint8Array(await r.arrayBuffer()));}));
+  py.runPython(HELP);return py;})().catch(e=>{pyP=null;throw e;}));}
+const TIPS=[[/IndentationError|TabError/,'Problema de espacios: lo que va dentro de un for, if o def lleva 4 espacios más.'],[/SyntaxError/,'Hay algo mal escrito. Revisa paréntesis, comillas y los dos puntos al final.'],[/NameError: name '([^']+)'/,m=>`“${m[1]}” no existe. ¿Está mal escrito, le faltan comillas o no lo has creado?`],[/KeyError: (.+)/,m=>`No hay ninguna columna o clave llamada ${m[1]}. Revisa el nombre exacto en la pestaña Datos.`],[/AttributeError/,'Esa función no existe para ese tipo de dato. Revisa cómo se escribe.'],[/TypeError/,'Estás mezclando tipos que no van juntos, o a una función le falta o le sobra algo.'],[/ValueError.*ambiguous/,'Usa & en lugar de and, y pon cada condición entre paréntesis.'],[/FileNotFoundError/,'No encuentro ese archivo. Los nombres están en la pestaña Datos y terminan en .csv'],[/ZeroDivisionError/,'Estás dividiendo entre cero.'],[/ModuleNotFoundError/,'Esa librería no está disponible aquí.']];
+function pyErr(e){const t=String(e.message||e),L=t.trim().split('\n'),last=L.filter(x=>/^\w*(Error|Exception|Interrupt)/.test(x.trim())).pop()||L.pop(),ln=[...t.matchAll(/File "<exec>", line (\d+)/g)].pop();
+  let tip='Algo falló. Lee el mensaje: casi siempre dice qué pasó.';for(const[r,x]of TIPS){const m=t.match(r);if(m){tip=typeof x==='string'?x:x(m);break;}}
+  return `<div class="msg err">${ln?`<b>Línea ${ln[1]}.</b> `:''}${esc(tip)}<small>${esc(last)}</small></div>`;}
+async function exec(code,box){
+  if(busy)return null;busy=true;box.innerHTML='<div class="msg info">Preparando Python. La primera vez tarda, porque descarga el motor…</div>';
+  let py;try{py=await getPy();await py.loadPackagesFromImports(code);}catch(e){busy=false;box.innerHTML=/SyntaxError|IndentationError/.test(e.message||'')?pyErr(e):'<div class="msg err">No pude cargar Python. Revisa tu conexión y presiona Correr otra vez.</div>';return null;}
+  let out='';py.setStdout({batched:s=>{out+=s+'\n';}});py.setStderr({batched:()=>{}});
+  const ns=py.toPy({__name__:'__main__'});
+  try{py.runPython('_close()');const v=await py.runPythonAsync(code,{globals:ns});const f=py.globals.get('_show');const r=f(v);if(v&&v.destroy)v.destroy();
+    const figs=py.runPython('_figs()').toJs();let h=out||r?`<pre class="stdout">${esc((out+(r||'')).slice(0,20000))}</pre>`:'';
+    if(ns.has('respuesta')){const t=f(ns.get('respuesta'));h+=`<p class="count">respuesta = <code>${esc(String(t).slice(0,300))}</code></p>`;}
+    h+=figs.map(b=>`<img class="fig" alt="Tu gráfica" src="data:image/png;base64,${b}">`).join('');
+    box.innerHTML=h||'<p class="count">Corrió sin errores, pero no mostró nada. Usa print() para ver algo.</p>';busy=false;return{py,ns};
+  }catch(e){box.innerHTML=pyErr(e);busy=false;return null;}}
+async function run(){$('#feedback').innerHTML='';S.drafts[FLAT[cur].id]=$('#code').value;save();return exec($('#code').value,$('#out'));}
+async function deliver(){const o=FLAT[cur],code=$('#code').value,r=await run();if(!r||FLAT[cur]!==o)return;const{py,ns}=r;
+  if(o.must&&!o.must.test(code))return fb('info','El resultado podría estar bien, pero falta usar las funciones de esta misión.');
+  if(!o.plot&&!ns.has('respuesta'))return fb('info','Falta guardar tu resultado en una variable llamada <code>respuesta</code>.');
+  let m;try{await py.loadPackagesFromImports(o.sol);const rf=py.toPy({});py.runPython(o.sol,{globals:rf});const ref=rf.get('respuesta');
+    m=o.plot?py.globals.get('_plot')(o.plot,ref):py.globals.get('_cmp')(ns.get('respuesta'),ref,o.tol||1e-4);}catch(e){return fb('err','No pude revisar tu respuesta. Intenta de nuevo.');}
+  m?fb('err',esc(m)):solve(o);}
+/* avance */
+function solve(o){const first=!ok(o);S.done[o.id]=true;save();const L=o.L,i=FLAT.indexOf(o),last=i===FLAT.length-1,end=L.o[L.o.length-1]===o;
+  modal(`<span class="stamp">${first?'¡Lo lograste!':'Resuelta otra vez'}</span><h2>${esc(o.t)}</h2><p>${o.w}</p><div class="acts"><button class="ghost" data-close>Quedarme aquí</button><button class="primary" id="nx">${last?'Cerrar el caso':end?'Terminar el nivel':'Siguiente misión'}</button></div>`);
+  $('#nx').onclick=()=>{closeM();last?finale():end?levelUp(L):(goTo(i+1),window.scrollTo(0,0));};goTo(i,true);$('#rankChip').textContent='Rango: '+rank();}
+function levelUp(L){modal(`<span class="stamp red">Ascenso</span><h2>Nivel ${L.n} completado</h2><p>Nuevo rango: <b>${esc(L.rank)}</b>.</p><p class="uses">${L.o.map(o=>`<span class="chip">${esc(o.c)}</span>`).join(' ')}</p><div class="acts"><button class="ghost" id="mp">Ver el mapa</button>${L.n<LV.length?`<button class="primary" id="nl">Nivel ${L.n+1}: ${esc(LV[L.n].title)}</button>`:''}</div>`);
+  $('#mp').onclick=toMap;const n=$('#nl');if(n)n.onclick=()=>{closeM();openLv(L.n+1);};}
+function brief(L){modal(`<span class="stamp red">Nivel ${L.n}</span><h2>${esc(L.title)}</h2>${L.intro}<div class="acts"><button class="primary" id="goBtn">Empezar</button></div>`);$('#goBtn').onclick=()=>{S.seen[L.n]=true;save();closeM();};}
+function finale(){const h=Object.values(S.hints).reduce((a,b)=>a+b,0);modal(`<span class="stamp">Caso cerrado</span><h2>${esc(LV[LV.length-1].rank)}</h2>${COURSE.final}<p>Usaste <b>${h}</b> pista${h===1?'':'s'} en ${FLAT.length} misiones.</p><div class="acts"><button class="ghost" id="mp">Ver el mapa</button><a class="btn" href="./">Seguir la ruta</a></div>`);$('#mp').onclick=toMap;}
+function toMap(){closeM();home();show('home');}
+function modal(h){$('#modal').innerHTML=h;$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0;const b=$('#modal .primary')||$('#modal button');if(b)b.focus();}
+function closeM(){$('#overlay').classList.add('hidden');}
+const TB=[['prestamos','cada préstamo desembolsado','id_prestamo · id_cliente · id_agencia · id_producto · id_ejecutivo · fecha_desembolso · monto · tasa_anual (0.18 es 18 %) · plazo_meses · score (al aprobar)'],['saldos','foto de cada fin de mes, de enero 2025 a noviembre 2026','fecha_corte · id_prestamo · id_cliente · id_agencia · id_producto · id_ejecutivo · score · saldo (lo que debe) · dias_mora'],['clientes','viene sucia a propósito','id_cliente · nombre · departamento · fecha_nacimiento · ingreso_mensual'],['agencias','8 agencias','id_agencia · agencia · zona · departamento'],['productos','6 productos','id_producto · producto · segmento'],['ejecutivos','16 personas','id_ejecutivo · ejecutivo'],['metas','meta de préstamos por mes de 2026','id_agencia · agencia · una columna por mes']];
+function pane(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#pane').innerHTML=tab==='schema'?(PY?'':`<p class="empty">Ábrelo en tu compu: <b>${location.host+location.pathname.replace(/[^/]*$/,'')}</b></p><div class="dl"><a href="datos/cartera_banco_volcan.zip" download>Todo (.zip)</a></div><br>`)+TB.map(([t,d,c],k)=>`<details class="tbl"><summary>${t}${PY?'.csv':''} <small>${esc(d)}</small></summary><ul>${c.split(' · ').map(x=>`<li><code>${esc(x)}</code></li>`).join('')}</ul></details>`).join('')
+   :FLAT.filter((o,i)=>i<=cur||ok(o)).map(o=>`<details class="ctl"><summary>${esc(o.id)} · ${esc(o.c)}</summary><div><pre><code>${hl(o.s)}</code></pre>${o.b}</div></details>`).join('');}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.lv)openLv(+d.lv);else if(d.go){goTo(+d.go);}else if(d.hint!==undefined){const o=FLAT[cur];S.hints[o.id]=Math.max(S.hints[o.id]||0,+d.hint+1);save();hints();}
+  else if(d.tab){tab=d.tab;pane();}else if(d.opt!==undefined){document.querySelectorAll('.opts button').forEach(b=>b.classList.toggle('sel',b===t));}
+  else if(t.id==='exBtn')exec(FLAT[cur].ex,$('#exOut'));else if(t.hasAttribute('data-close'))closeM();});
+document.addEventListener('change',e=>{if(e.target.dataset.ck!==undefined){const o=FLAT[cur];(S.drafts[o.id]=S.drafts[o.id]||{})[e.target.dataset.ck]=e.target.checked;save();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#goBtn'))closeM();});
+$('#startBtn').onclick=()=>FLAT.every(ok)?finale():openLv(FLAT[firstOpen()].L.n);$('#backBtn').onclick=toMap;
+window.__t={FLAT,goTo,S,check,num,get cur(){return cur;}};
+home();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+
+</body></html>

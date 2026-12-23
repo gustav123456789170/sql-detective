@@ -1,38 +1,65 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SQL Detective</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Detective · Ruta de analista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1113">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#0f1113;--panel:#171a1e;--ink:#ecebe7;--mute:#9aa0a8;--line:#2b3036;--red:#ff5b4f;--steel:#8db4dc}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:max(24px,env(safe-area-inset-top)) 18px 32px}
-main{max-width:560px;margin:0 auto}
-h1{font:800 34px/1.05 system-ui,sans-serif;letter-spacing:.5px;margin:18px 0 6px;text-transform:uppercase}
-h1 span{color:var(--red)}p.sub{color:var(--mute);margin:0 0 26px}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;margin-bottom:14px}
-a.card:active{transform:scale(.99)}
-.tag{font:600 12px/1 ui-monospace,monospace;color:var(--steel);letter-spacing:1px;text-transform:uppercase}
-.card h2{margin:8px 0 4px;font-size:22px}.card p{margin:0;color:var(--mute);font-size:15px}
-.bar{height:6px;background:var(--line);border-radius:6px;margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:0}
-.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
-.install{display:none;width:100%;margin-top:8px;padding:14px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
-footer{color:var(--mute);font-size:13px;margin-top:22px;text-align:center}
+:root{color-scheme:light dark;--bg:light-dark(#efede8,#0f1113);--panel:light-dark(#fff,#171a1e);--panel2:light-dark(#e6e3dc,#23282d);--ink:light-dark(#15171a,#ecebe7);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#d4d0c7,#2b3036);--red:light-dark(#c9302a,#ff5b4f);--ok:light-dark(#1f7a4d,#5fd49a);--steel:light-dark(#2f5d8a,#8db4dc);--steelbg:light-dark(#e3ecf5,#16212c)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,11vw,64px)}h1 span{color:var(--red)}h2{font-size:30px;margin:36px 0 12px}
+.sub{color:var(--mute);margin:8px 0 18px}
+.bar{height:8px;background:var(--panel2);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}.done .bar i{background:var(--ok)}
+.tot{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:6px 0 20px}
+button,.btn{font:600 16px "IBM Plex Sans",system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--red);border-color:var(--red);color:#fff}a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.next{background:var(--panel);border:2px solid var(--red);border-radius:16px;padding:20px}.next small{color:var(--mute);font-size:14px}.next h2{margin:4px 0 6px;font-size:36px}.next p{margin:0 0 16px}
+ol.r{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.m{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.m .n{font:800 40px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--red);text-align:center}.m.done .n{color:var(--ok)}.m.off .n{color:var(--mute)}
+.m h3{font-size:26px}.m p{margin:4px 0 10px;color:var(--mute);font-size:15px}.tl{font-size:13px;color:var(--steel);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.row small{color:var(--mute)}.ghost{background:transparent;font-weight:500;font-size:14px;min-height:44px;padding:0 12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-top:12px}summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}details>div{padding-bottom:16px}
+textarea{width:100%;min-height:84px;font:16px/1.4 "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+.msg{min-height:1.5em;font-size:15px;margin:8px 0 0}.hidden{display:none!important}
 </style></head><body><main>
-<div class="tag">Entrenamiento SQL</div>
-<h1>SQL <span>Detective</span></h1>
-<p class="sub">Resuelve casos de fraude con consultas reales. Tu progreso se guarda en este teléfono.</p>
-<a class="card" href="boveda.html"><div class="tag">Caso 1 · Fraude interno</div><h2>Bóveda Fantasma</h2><p>De SELECT a JOIN, subconsultas y CTE. 8 niveles, 28 objetivos.</p><div class="bar"><i id="b1"></i></div><div class="meta"><span id="t1">Sin empezar</span><span>28 objetivos</span></div></a>
-<a class="card" href="la-red.html"><div class="tag">Caso 2 · Lavado de dinero</div><h2>La Red</h2><p>CASE, CTE encadenados, funciones de ventana y datos sucios. 6 niveles, 19 objetivos.</p><div class="bar"><i id="b2"></i></div><div class="meta"><span id="t2">Sin empezar</span><span>19 objetivos</span></div></a>
-<button class="install" id="inst">Instalar app</button>
-<footer>Funciona sin internet una vez instalada.</footer>
+<h1>Ruta de <span>analista</span></h1><p class="sub">Cinco casos y un examen. De tu primer SELECT a un modelo de riesgo.</p>
+<div class="bar"><i id="tb"></i></div><div class="tot"><span id="tt"></span><span id="tp"></span></div>
+<button class="pri hidden" id="inst" style="width:100%;margin-bottom:16px">Instalar app</button>
+<section class="next" id="next"></section>
+<h2>Toda la ruta</h2><ol class="r" id="list"></ol>
+<h2>Ajustes</h2>
+<details><summary>Pasar mi avance a otro dispositivo</summary><div><p class="sub">El avance se guarda en cada aparato por separado. Copia el código aquí y pégalo en el otro: se suman los dos, no se borra nada.</p><button id="cp">Copiar mi código</button><p class="msg" id="cm"></p><label for="ic">Código del otro dispositivo</label><textarea id="ic"></textarea><div class="row"><button class="pri" id="im">Sumar ese avance</button></div><p class="msg" id="mm" role="status"></p></div></details>
 </main>
 <script>
-function prog(key,total,b,t){try{const s=JSON.parse(localStorage.getItem(key)||'null');if(!s)return;const n=Object.keys(s.done||{}).length;document.getElementById(b).style.width=Math.min(100,n/total*100)+'%';document.getElementById(t).textContent=n?n+' completados':'Sin empezar';}catch(e){}}
-prog('boveda-fantasma-v1',28,'b1','t1');prog('la-red-v1',19,'b2','t2');
-let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.getElementById('inst');b.style.display='block';b.onclick=async()=>{b.style.display='none';dp.prompt();dp=null;};});
-</script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+{const M=[{"key": "boveda-fantasma-v1", "href": "boveda.html", "tool": "SQL", "where": "celular", "title": "Bóveda Fantasma", "desc": "Los cimientos: filtrar, agrupar, unir tablas y subconsultas.", "sql": 1, "ids": ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "2.5", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.1", "6.2", "6.3", "7.1", "7.2", "8.1", "8.2", "8.3", "8.4"]}, {"key": "la-red-v1", "href": "la-red.html", "tool": "SQL avanzado", "where": "celular", "title": "La Red", "desc": "CASE, CTE, fechas y funciones de ventana con datos sucios.", "sql": 1, "ids": ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3", "3.4", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "6.1", "6.2"]}, {"key": "cartera-v1", "href": "power-bi.html", "tool": "Power BI", "where": "necesita compu", "title": "Cartera en Rojo", "desc": "Power Query, modelo en estrella, DAX y un tablero de riesgo de crédito.", "ids": ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3", "3.4", "3.5", "4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "6.4", "7.1", "7.2", "7.3", "7.4"]}, {"key": "python-v1", "href": "python.html", "tool": "Python", "where": "celular o compu", "title": "La Máquina", "desc": "Desde cero hasta pandas, gráficas, estadística y un modelo que predice impagos.", "ids": ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "3.3", "3.4", "4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.4"]}, {"key": "tableau-v1", "href": "tableau.html", "tool": "Tableau", "where": "necesita compu · opcional", "title": "Segunda Opinión", "desc": "Corto: lo que cambia si ya sabes Power BI.", "opt": 1, "ids": ["1.1", "1.2", "1.3", "2.1", "2.2", "2.3"]}];
+const $=s=>document.querySelector(s),get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{};}catch(e){return{};}},doneOf=m=>{const d=get(m.key).done||{};return m.ids.filter(i=>d[i]);};
+const setDone=(k,ids)=>{const s=get(k);s.done=s.done||{};ids.forEach(i=>s.done[i]=true);localStorage.setItem(k,JSON.stringify(s));};
+let ask=null;
+function draw(){
+  const st=M.map(m=>doneOf(m).length),T=M.reduce((a,m)=>a+m.ids.length,0),D=st.reduce((a,b)=>a+b,0),need=M.filter(m=>!m.opt),ready=need.every(m=>doneOf(m).length===m.ids.length),ex=get('examen-v1');
+  $('#tb').style.width=D/T*100+'%';$('#tt').textContent=`${D} de ${T} retos resueltos`;$('#tp').textContent=Math.round(D/T*100)+' %';
+  /* sigue donde ya hay avance; si no, el primero sin terminar */
+  let i=M.findIndex((m,k)=>st[k]>0&&st[k]<m.ids.length);if(i<0)i=M.findIndex((m,k)=>st[k]<m.ids.length&&!(k===0&&st.slice(1).some(x=>x)));
+  if(i>=0&&!(ready&&M[i].opt&&!st[i])){const m=M[i],d=get(m.key).done||{},id=m.ids.find(x=>!d[x]);$('#next').innerHTML=`<small>${st[i]?'Sigue donde te quedaste':'Lo que sigue'}</small><h2>${m.title}</h2><p>${m.tool} · reto ${id} · ${st[i]} de ${m.ids.length} resueltos</p><a class="btn pri" href="${m.href}">${st[i]?'Continuar':'Empezar'}</a>`;}
+  else $('#next').innerHTML=`<small>${ex.pass?'Ruta terminada':'Último paso'}</small><h2>${ex.pass?'Ver mi diploma':'Examen final'}</h2><p>${ex.pass?`Aprobado con ${ex.best} de 24.`:'24 preguntas de toda la ruta. Se aprueba con 20.'}</p><a class="btn pri" href="examen.html">Abrir</a>`;
+  $('#list').innerHTML=M.map((m,k)=>{const n=st[k],f=n===m.ids.length;return `<li class="m ${f?'done':''}"><span class="n">${f?'✓':k+1}</span><div><span class="tl">${m.tool} · ${m.where}</span><h3>${m.title}</h3><p>${m.desc}</p><div class="bar"><i style="width:${n/m.ids.length*100}%"></i></div><div class="row"><a class="btn" href="${m.href}">${f?'Repasar':n?'Continuar':'Abrir'}</a><small>${n} de ${m.ids.length}</small>${m.sql&&!f?(ask===k?`<button class="pri" data-yes="${k}">Sí, márcalo resuelto</button><button class="ghost" data-no>Cancelar</button>`:`<button class="ghost" data-ask="${k}">Ya lo terminé en otro lado</button>`):''}</div></div></li>`;}).join('')
+   +`<li class="m ${ex.pass?'done':ready?'':'off'}"><span class="n">${ex.pass?'✓':'★'}</span><div><span class="tl">Todo junto · celular o compu</span><h3>Examen final</h3><p>24 preguntas mezcladas. Con 20 correctas sacas tu diploma.</p><div class="row">${ready||ex.best!==undefined?`<a class="btn" href="examen.html">${ex.pass?'Ver diploma':'Presentar'}</a>`:'<small>Se abre al terminar SQL, Power BI y Python.</small>'}</div></div></li>`;
+}
+document.addEventListener('click',e=>{const d=e.target.dataset||{};if(d.ask){ask=+d.ask;draw();}else if(d.no!==undefined){ask=null;draw();}else if(d.yes){const m=M[+d.yes];setDone(m.key,m.ids);ask=null;draw();}});
+const enc=()=>'DET1.'+M.map(m=>doneOf(m).map(i=>m.ids.indexOf(i).toString(36)).join('-')).join('.')+'.'+(get('examen-v1').pass?get('examen-v1').best:'');
+$('#cp').onclick=async()=>{const c=enc();try{await navigator.clipboard.writeText(c);$('#cm').textContent='Copiado. Mándatelo por WhatsApp y pégalo en el otro aparato.';}catch(e){$('#cm').textContent=c;}};
+$('#im').onclick=()=>{const p=$('#ic').value.trim().split('.');if(p[0]!=='DET1'||p.length!==M.length+2){$('#mm').textContent='Ese código no está completo. Cópialo otra vez.';return;}
+  let n=0;M.forEach((m,k)=>{const ids=p[k+1]?p[k+1].split('-').map(x=>m.ids[parseInt(x,36)]).filter(Boolean):[];const h=get(m.key).done||{};n+=ids.filter(i=>!h[i]).length;if(ids.length)setDone(m.key,ids);});
+  if(p[M.length+1]){const x=get('examen-v1');x.pass=true;x.best=Math.max(x.best||0,+p[M.length+1]);localStorage.setItem('examen-v1',JSON.stringify(x));}
+  $('#mm').textContent=n?`Listo: se sumaron ${n} retos.`:'Ya tenías todo ese avance aquí.';draw();};
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=$('#inst');b.classList.remove('hidden');b.onclick=()=>{b.classList.add('hidden');dp.prompt();dp=null;};});
+addEventListener('pageshow',draw);draw();}
+</script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body></html>

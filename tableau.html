@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segunda Opinión · Tableau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1113">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#efede8,#0f1113);--panel:light-dark(#ffffff,#171a1e);--panel2:light-dark(#e6e3dc,#1f2328);
+ --ink:light-dark(#15171a,#ecebe7);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#d4d0c7,#2b3036);
+ --red:light-dark(#c9302a,#ff5b4f);--redbg:light-dark(#fbe7e4,#2a1716);--steel:light-dark(#2f5d8a,#8db4dc);--steelbg:light-dark(#e3ecf5,#16212c);
+ --ok:light-dark(#1f7a4d,#5fd49a);--okbg:light-dark(#e2f3ea,#12251b);--code:light-dark(#f6f4ef,#0b0d0f);
+ --kw:light-dark(#2f5d8a,#8db4dc);--str:light-dark(#a3412d,#ffb59a);--com:light-dark(#7c8088,#6b717a);--fn:light-dark(#7a3fa8,#d0a6f5);--num:light-dark(#1f7a4d,#7fdca8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+code,pre,kbd,textarea,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+code{background:var(--panel2);padding:.05em .35em;border-radius:4px;font-size:.92em;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;font-size:.85em}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600}
+button:hover{border-color:var(--mute)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.kw{color:var(--kw);font-weight:500}.str{color:var(--str)}.com{color:var(--com);font-style:italic}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hidden{display:none!important}
+
+/* ---------- portada ---------- */
+#home .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(44px,7vw,88px);letter-spacing:.01em}
+.hero h1 span{color:var(--red)}
+.hero p.lead{font-size:18px;max-width:34em;color:var(--mute);margin:16px 0 24px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.vault{aspect-ratio:1/1;width:100%;max-width:520px;justify-self:center}
+.vault svg{width:100%;height:100%;display:block}
+.flow{animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;color:var(--mute);font-size:14px}
+.stats b{display:block;font:800 30px/1 "Big Shoulders Display",sans-serif;color:var(--ink)}
+.map h2{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+.map>p{color:var(--mute);margin:0 0 20px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.lv{text-align:left;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.lv .num{font:800 44px/1 "Big Shoulders Display",sans-serif;color:var(--line)}
+.lv.open .num{color:var(--red)}.lv.done .num{color:var(--ok)}
+.lv h3{font-size:24px}
+.lv small{color:var(--mute);font-weight:500}
+.lv .bar{height:6px;background:var(--panel2);border-radius:3px;margin-top:auto;overflow:hidden}
+.lv .bar i{display:block;height:100%;background:var(--red)}
+.lv.done .bar i{background:var(--ok)}
+.lv.locked{opacity:.55}
+
+/* ---------- juego ---------- */
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:8px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{font-size:24px;flex:1 1 220px}
+.top h2 small{display:block;font:500 13px/1.2 "IBM Plex Sans",sans-serif;color:var(--mute)}
+.rank{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.prog{flex:1 1 160px;max-width:260px;font-size:13px;color:var(--mute)}
+.prog div{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--red);transition:width .4s}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;padding:18px max(3vw,12px);max-width:1500px;margin:0 auto;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,24px)}
+.card+.card{margin-top:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dots button{min-height:36px;min-width:52px;padding:0 10px;font-size:13px}
+.dots button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots button.ok{border-color:var(--ok);color:var(--ok)}
+.obj h3{font-size:clamp(28px,3vw,36px);margin:2px 0 12px}
+.eyebrow{font-size:13px;color:var(--mute);font-weight:600}
+.task{background:var(--redbg);border-radius:10px;padding:14px 16px;font-size:17px}
+.uses{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.chip{font:500 12.5px/1 "IBM Plex Mono",monospace;padding:7px 9px;border-radius:6px;background:var(--panel2);border:0;min-height:0;color:var(--ink)}
+.tut h4{margin:0 0 4px;font-size:13px;color:var(--steel);font-weight:600}
+.tut h3{font-size:30px;margin-bottom:10px}
+.tut .syntax{border-color:var(--steel);background:var(--steelbg)}
+.tut p,.tut li{margin:.5em 0}
+.tut ul,.tut ol{padding-left:1.2em}
+.ex{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.ex .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ex .row span{color:var(--mute);font-size:14px;flex:1 1 200px}
+.mini{border-collapse:collapse;margin:8px 0;font-size:14px}.mini td{padding:4px 12px 4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px}.flow span{font:500 13px/1 "IBM Plex Mono",monospace;background:var(--steelbg);color:var(--steel);padding:7px 9px;border-radius:6px}
+.flow span+span::before{content:"→ ";color:var(--mute)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.chain span{background:var(--panel2);border-radius:8px;padding:8px 12px;font:600 14px/1.25 "IBM Plex Mono",monospace}
+.chain small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.chain i{width:22px;height:2px;background:var(--red);position:relative}.chain i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--red)}
+blockquote{margin:12px 0;padding:12px 16px;border-radius:10px;background:var(--panel2)}
+.hints{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.hint{background:var(--panel2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:15px}
+.hint b{color:var(--steel)}
+
+.console{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:12px}
+.ed{position:relative}
+.ed{background:var(--code);border-radius:10px}#codeHl,textarea#code{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;line-height:1.55;tab-size:2;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0}#codeHl{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--ink);background:transparent;border-color:transparent}textarea#code{display:block;position:relative;z-index:1;width:100%;min-height:170px;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--ink);-webkit-text-fill-color:transparent}textarea#code::placeholder{color:var(--mute);-webkit-text-fill-color:var(--mute)}textarea#code::selection{background:rgba(120,150,200,.35)}#codeHl .fn{color:var(--fn)}#codeHl .num{color:var(--num)}#codeHl .kw{font-weight:inherit}#codeHl .com{font-style:normal}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.toolbar .sp{flex:1}
+.toolbar small{color:var(--mute)}
+.msg{border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px}
+.msg.err{background:var(--redbg)}.msg.err small{display:block;color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
+.msg.ok{background:var(--okbg)}.msg.info{background:var(--steelbg);border:2px solid var(--steel)}.msg.err:not(:has(small)){border:2px solid var(--red)}
+.res{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.res table{border-collapse:collapse;width:100%;font:13.5px/1.4 "IBM Plex Mono",monospace}
+.res th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;white-space:nowrap}
+.res td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.res td.n{text-align:right}.res td.null{color:var(--mute)}
+.count{font-size:13px;color:var(--mute);margin:6px 2px}
+.answer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.answer input{flex:1 1 200px;min-height:44px;font:16px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel);color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink)}
+.pane{padding-top:12px;max-height:420px;overflow:auto}
+.tbl{border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.tbl summary{padding:10px 12px;font:600 15px "IBM Plex Mono",monospace;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.tbl summary small{font:400 13px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.tbl ul{list-style:none;margin:0;padding:0 12px 10px}
+.tbl li{padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.tbl li code{background:none;padding:0;font-weight:500}
+.tbl li em{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
+.tbl li div{color:var(--mute);font-size:13px}
+.ctl{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ctl summary{padding:10px 12px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ctl>div{padding:0 12px 10px;font-size:15px}
+.clue{padding:10px 0;border-top:1px solid var(--line);font-size:15px;display:flex;gap:10px}
+.clue b{font-family:"IBM Plex Mono",monospace;color:var(--red);flex:none}
+.empty{color:var(--mute);font-size:15px}
+
+/* ---------- ventanas ---------- */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--panel);border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:clamp(20px,3vw,32px);border:1px solid var(--line);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.modal{animation:none}}
+.modal h2{font-size:clamp(34px,5vw,50px);margin:4px 0 12px}
+.modal .stamp{display:inline-block;border:3px solid var(--ok);color:var(--ok);font:800 18px/1 "Big Shoulders Display",sans-serif;padding:6px 12px;border-radius:6px;transform:rotate(-3deg)}
+.modal .stamp.red{border-color:var(--red);color:var(--red)}
+.modal .newclue{background:var(--panel2);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.modal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.loading{min-height:60vh;display:grid;place-items:center;text-align:center;color:var(--mute)}
+
+@media (max-width:980px){.play{grid-template-columns:minmax(0,1fr)}.console{position:static}}
+@media (max-width:600px){#home .hero{grid-template-columns:minmax(0,1fr)}.vault{max-width:320px;order:-1}.top .prog{max-width:none}textarea#code,#codeHl{font-size:16px}}
+
+.how{background:var(--steelbg);border-radius:10px;padding:14px 16px;margin:0 0 20px;max-width:38em}
+.hero .cta a.btn,.dl a,a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+a.btn:focus-visible,a:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.pic{width:100%;max-width:480px;justify-self:center}.pic svg{width:100%;height:auto;display:block}
+.num0{color:var(--num)}.fn{color:var(--fn)}pre .num{color:var(--num)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;padding:12px 14px;font-weight:500;line-height:1.4}.opts button.sel{border-color:var(--steel);background:var(--steelbg)}
+.chk{display:grid;gap:4px}.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--ok)}
+.stdout{white-space:pre;overflow:auto;max-height:340px;margin:8px 0}.fig{width:100%;border-radius:10px;background:#fff;display:block;margin:8px 0}
+.dl{display:flex;gap:8px;flex-wrap:wrap}.dl a{font:500 13px "IBM Plex Mono",monospace;padding:0 12px}
+.hint pre{margin:6px 0 0}.answer .btnrow{flex-basis:100%}
+.dots .cur.ok{color:var(--bg);background:var(--ok);border-color:var(--ok)}
+h3{overflow-wrap:anywhere}
+@media (max-width:980px){.console{max-height:none;overflow:visible;position:static}.pane{max-height:none}}
+
+</style>
+</head>
+<body>
+<main id="home">
+  <section class="hero band"><div>
+      <h1 id="hTitle"></h1><p class="lead" id="hLead"></p><p class="how" id="hHow"></p>
+      <div class="cta"><button class="primary" id="startBtn"></button><a class="btn" href="./">← Ruta completa</a><a class="btn hidden" id="zipBtn" href="datos/cartera_banco_volcan.zip" download>Descargar los datos</a></div>
+      <div class="stats" id="stats"></div>
+    </div><div class="pic" aria-hidden="true"><svg viewBox="0 0 360 300"><path d="M20 250 L75 240 130 246 185 215 240 190 295 110 340 60" fill="none" stroke="var(--red)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 262 L75 250 130 258 185 228 240 202 295 124 340 74" fill="none" stroke="var(--steel)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 14"/><path d="M14 285H350" stroke="var(--line)" stroke-width="3"/></svg></div></section>
+  <section class="band map wrap"><h2>Expediente del caso</h2><p>Los niveles se abren en orden. Puedes volver a cualquiera que ya resolviste.</p><div class="levels" id="levels"></div></section>
+</main>
+<main id="game" class="hidden">
+  <header class="top"><button class="ghost" id="backBtn">← Mapa</button><h2 id="lvTitle"></h2><div class="prog"><span id="progTxt"></span><div><i id="progBar"></i></div></div><span class="rank" id="rankChip"></span></header>
+  <div class="play">
+    <section>
+      <div class="card obj"><div class="dots" id="dots"></div><div class="eyebrow" id="objEyebrow"></div><h3 id="objTitle"></h3><div class="task" id="objTask"></div></div>
+      <div class="card tut" id="tut"></div>
+      <div class="card"><div class="eyebrow" style="margin-bottom:8px">¿Te trabaste? Las pistas van de menos a más directas.</div><div class="hints" id="hintBtns"></div><div id="hintBox"></div></div>
+    </section>
+    <section class="console"><div class="card">
+      <div id="work"></div><div id="out"></div><div id="feedback"></div>
+      <div class="tabs" role="tablist"><button role="tab" data-tab="schema">Datos</button><button role="tab" data-tab="controls">Lo aprendido</button></div><div class="pane" id="pane"></div>
+    </div></section>
+  </div>
+</main>
+<div class="overlay hidden" id="overlay"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
+<script>const A={"filas": 2100, "total": 25400050.0, "depS": 50, "depL": 10, "cliS": 1281, "cli": 1240, "nul": 58, "metF": 88, "cal": 1096, "t25": 8937650.0, "t26": 9789350.0, "tkPyme": 27468.119266055044, "consumo": 6427750.0, "saldo": 17682628.55, "saldoMal": 276652226.21000004, "mora": 9.383847912136343, "moraM": 1659310.97, "ytd": 5791350.0, "q26": 2345300.0, "q25": 1943000.0, "oct": 9.679729738591544, "sep": 7.061983391105864, "ene": 2.855895195563923, "mora25": 3.4735231840369933, "usu": 31.889929090511494, "usuCon": 48.89777020124427, "sta": 20.543241352583536, "staN": 1, "b600": 60.64701957305147, "b680": 0.8806726640609157, "n600": 166, "l600": 133, "v90": 833503.26, "vL": 65.15476256205643, "sinL": 3.9803850431239884, "staAna": 2710400.0, "porCli": 25324.077766699902, "metaU": 135.02368966538347, "crec": 20.70509521358723};
+const N0=x=>Math.round(x).toLocaleString('en-US'), P1=x=>x.toFixed(1);
+const usd=v=>({n:v,rel:.005}), pct=v=>({n:v,abs:.11});
+const COURSE={key:'tableau-v1',lang:'dax',n:5,tool:'Tableau',title:'Segunda Opinión',accent:'Opinión',label:'Caso 0153 · Banco Volcán',
+lead:'Caso 5, corto. Un auditor externo solo usa Tableau y quiere comprobar tus números. Como ya dominas Power BI, aquí solo aprendes lo que cambia.',
+how:'Usa <b>Tableau Public</b>, la versión gratis. <b>Cuidado:</b> lo que publicas ahí queda visible para todo el mundo, así que solo se usa con datos inventados, como estos.',
+final:`<p>El auditor compara: mismos datos, otra herramienta, mismas cifras. Firma el informe sin una sola observación.</p><p>Ahora puedes decir con honestidad que manejas Power BI a fondo y Tableau en lo básico.</p>`,
+levels:[
+{n:1,title:'Traducir',rank:'Bilingüe en BI',intro:`<p>Tableau y Power BI hacen casi lo mismo con otros nombres. En El Salvador casi todas las vacantes piden Power BI; en Estados Unidos, Tableau aparece casi igual de seguido.</p>`,o:[
+{id:'1.1',t:'Conectar',c:'Relaciones',s:`Conectar → Archivo de texto → saldos.csv
+Arrastrar agencias al lienzo → id_agencia = id_agencia`,b:`<p>Arrastra <code>saldos.csv</code> al lienzo y después <code>agencias.csv</code>, <code>productos.csv</code> y <code>ejecutivos.csv</code> a su lado. Tableau dibuja una línea por cada <b>relación</b>, como en tu estrella de Power BI. Revisa que use la llave correcta.</p><p>Después abre una <b>Hoja</b> (worksheet): ahí se construye cada gráfica.</p><table class="mini"><tr><td><b>Power BI</b></td><td><b>Tableau</b></td></tr><tr><td>Medida</td><td>Campo calculado</td></tr><tr><td>Segmentación</td><td>Filtro</td></tr><tr><td>Página de informe</td><td>Dashboard</td></tr><tr><td>CALCULATE + ALL</td><td>Expresión LOD</td></tr></table>`,k:`Arrastra <code>agencia</code> a Filas y la suma de <code>saldo</code> a Columnas. Filtra la fecha de corte al <b>30 de noviembre de 2026</b>. ¿Cuánto suma el saldo de <b>todas</b> las agencias?`,a:usd(A.saldo),h:['Sin el filtro de fecha sumas 23 fotos mensuales, la misma trampa del Caso 3.','Arrastra fecha_corte a Filtros y elige la fecha exacta.',`${N0(A.saldo)}.`],w:`Mismo saldo que en Power BI. Segunda herramienta, mismo número.`},
+{id:'1.2',t:'Azul y verde',c:'Discreto y continuo',s:`Azul  = discreto  → crea etiquetas (categorías)
+Verde = continuo  → crea un eje (números, tiempo)`,b:`<p>Es lo más confuso de Tableau al empezar. El color de la pastilla no dice si es dimensión o medida, sino <b>cómo se dibuja</b>.</p><p>Una fecha puede ser cualquiera de las dos. Como <b>azul</b>, te da una columna por mes. Como <b>verde</b>, te da una línea de tiempo seguida. Se cambia con clic derecho sobre la pastilla.</p>`,k:`Quieres una <b>línea de tiempo continua</b> con los 23 meses. ¿Cómo debe quedar la pastilla de la fecha?`,a:{o:['Azul, porque es una dimensión','Verde, para que cree un eje continuo','No importa, sale igual','Hay que convertirla en texto'],c:1},h:['¿Quieres etiquetas separadas o un eje?','Continuo crea un eje.','Verde.'],w:`Si una línea te sale cortada por año, casi siempre es porque la fecha está en azul.`},
+{id:'1.3',t:'El mismo porcentaje',c:'Campo calculado',s:`% Mora:
+SUM(IF [Dias Mora] > 30 THEN [Saldo] ELSE 0 END)
+/ SUM([Saldo])`,b:`<p>Análisis → <b>Crear campo calculado</b>. La sintaxis es más parecida a SQL que a DAX: usa <code>IF … THEN … ELSE … END</code>.</p><p>Fíjate en que es el <code>SUM(CASE WHEN …)</code> que ya dominas. Los campos van entre corchetes.</p>`,k:`Con la fecha en el último corte, pon <code>% Mora</code> por agencia. ¿Cuánto tiene <b>Usulután</b>?`,a:pct(A.usu),h:['Mantén el filtro del 30 de noviembre de 2026.','La división va fuera de los SUM: suma entre suma, no promedio de divisiones.',`${P1(A.usu)} %.`],w:`${P1(A.usu)} %. Otra vez el mismo número.`}]},
+{n:2,title:'Lo propio de Tableau',rank:'Auditor Aprobado',intro:`<p>Tres cosas que sí son distintas y que preguntan en entrevistas donde usan Tableau.</p>`,o:[
+{id:'2.1',t:'El último corte, solo',c:'LOD: FIXED',s:`Es último corte:
+[Fecha Corte] = {FIXED : MAX([Fecha Corte])}`,b:`<p>Una expresión <b>LOD</b> (nivel de detalle) calcula algo a un nivel distinto del que muestra la gráfica. Van entre llaves.</p><p><code>{FIXED : MAX(…)}</code>, sin nada antes de los dos puntos, calcula sobre <b>toda la tabla</b>. Con eso el filtro se actualiza solo cuando llega un mes nuevo. Pon el campo en Filtros y elige <b>Verdadero</b>.</p><p>Es el equivalente de tu <code>VAR ultima = MAX(…)</code>.</p>`,k:`Reemplaza el filtro de fecha por este. ¿Qué % de mora tiene <b>Consumo dentro de Usulután</b>?`,a:pct(A.usuCon),h:['Pon agencia y producto en Filas.','El resultado debe coincidir con la misión 5.2 del Caso 3.',`${P1(A.usuCon)} %.`],w:`Tu gráfica ya no necesita que alguien cambie la fecha cada mes.`},
+{id:'2.2',t:'Promedio por cliente',c:'LOD: INCLUDE',s:`AVG({INCLUDE [Id Cliente] : SUM([Monto])})`,b:`<p>El promedio de <code>monto</code> es <b>por préstamo</b>. Pero si preguntan cuánto debe en promedio cada <b>cliente</b>, primero hay que sumar los préstamos de cada uno y después promediar.</p><p><code>INCLUDE</code> agrega un nivel de detalle que no está en la gráfica. En SQL sería una subconsulta con <code>GROUP BY id_cliente</code> dentro del <code>FROM</code>, justo lo que practicaste en La Red.</p>`,k:`En una fuente de datos nueva con solo <code>prestamos.csv</code>, ¿cuánto se le ha prestado <b>en promedio a cada cliente</b>?`,a:usd(A.porCli),h:['No es AVG(Monto): eso sería por préstamo.','Crea el campo calculado con INCLUDE y ponlo solo, sin dimensiones.',`${N0(A.porCli)} dólares.`],w:`Diferenciar “por préstamo” de “por cliente” evita errores carísimos en banca.`},
+{id:'2.3',t:'Entregar y no meterse en problemas',c:'Dashboard y publicación',s:`Dashboard → arrastrar hojas
+Clic en el embudo de una hoja → Usar como filtro
+Archivo → Guardar en Tableau Public`,b:`<p>Un <b>dashboard</b> junta varias hojas. A diferencia de Power BI, las gráficas no se filtran entre sí solas: activa <b>Usar como filtro</b> en la que quieras que mande.</p><p>Publicar en Tableau Public te da un enlace que puedes poner en tu CV y en LinkedIn. Es de las mejores vitrinas que hay, siempre que los datos sean tuyos o públicos.</p>`,k:`Arma un dashboard y marca cada punto.`,a:{list:['Barras de % Mora por agencia','Línea de % Mora por mes, con la fecha en verde','La hoja de agencias funciona como filtro de la otra','El título dice la conclusión','Revisé que todos los datos sean inventados antes de publicarlo']},h:['Empieza por las dos hojas; el dashboard es lo último.','El ícono de embudo aparece al seleccionar una hoja dentro del dashboard.','Si no quieres publicarlo, basta con que lo guardes.'],w:`Dos herramientas, un mismo hallazgo y un enlace para tu portafolio.`}]}
+]};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PY=COURSE.lang==='py', LV=COURSE.levels, FLAT=LV.flatMap(L=>L.o.map(o=>Object.assign(o,{L})));
+let S={done:{},hints:{},seen:{},drafts:{}}; try{const r=localStorage.getItem(COURSE.key);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(COURSE.key,JSON.stringify(S));}catch(e){}};
+let cur=0,tab='schema',busy=false;
+const ok=o=>!!S.done[o.id], lvOk=L=>L.o.every(ok), lvOpen=L=>L.n===1||lvOk(LV[L.n-2]), firstOpen=()=>{const i=FLAT.findIndex(o=>!ok(o));return i<0?FLAT.length-1:i;}, reach=i=>i<=firstOpen()||ok(FLAT[i]);
+const rank=()=>{let r='Inicio';for(const L of LV)if(lvOk(L))r=L.rank;return r;};
+/* colores */
+const RE=PY?/("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(#[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b(print|len|sum|range|round|sorted|list|dict|str|int|float|max|min|abs|enumerate|zip|read_csv|merge|groupby|agg|head|mean|median|sort_values|drop_duplicates|fillna|isna|to_datetime|where|plot|barh|title|show|nunique|quantile|corr)\b(?=\s*\()|\b(and|as|def|elif|else|False|for|from|if|import|in|is|lambda|None|not|or|pass|return|True|while|with|try|except|break|continue|class)\b/g
+ :/("[^"\n]*"?)|(\/\/[^\n]*|--[^\n]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Z]{2,}(?:\.[A-Z]+)?)\b(?=\s*[\(:])|\b(VAR|RETURN|IF|THEN|ELSE|END|TRUE|FALSE|SELECT|FROM|WHERE)\b/g;
+function hl(s){let o='',l=0,m;RE.lastIndex=0;while((m=RE.exec(s))){if(!m[0]){RE.lastIndex++;continue;}o+=esc(s.slice(l,m.index))+`<span class="${m[1]?'str':m[2]?'com':m[3]?'num':m[4]?'fn':'kw'}">${esc(m[0])}</span>`;l=m.index+m[0].length;}return o+esc(s.slice(l));}
+/* portada */
+function home(){
+  const T=esc(COURSE.title); $('#hTitle').innerHTML=T.replace(COURSE.accent,`<span>${COURSE.accent}</span>`); $('#hLead').textContent=COURSE.lead; $('#hHow').innerHTML=COURSE.how; $('#zipBtn').classList.toggle('hidden',PY);
+  const d=FLAT.filter(ok).length; $('#startBtn').textContent=d?(d===FLAT.length?'Ver el caso cerrado':'Continuar'):'Abrir el expediente';
+  $('#stats').innerHTML=`<div><b>${LV.length}</b>niveles</div><div><b>${FLAT.length}</b>misiones</div><div><b>${d}</b>resueltas</div>`;
+  $('#levels').innerHTML=LV.map(L=>{const n=L.o.filter(ok).length,op=lvOpen(L),dn=lvOk(L);return `<button class="lv ${dn?'done':op?'open':'locked'}" data-lv="${L.n}" ${op?'':'disabled'}><span class="num">${String(L.n).padStart(2,'0')}</span><h3>${esc(L.title)}</h3><small>${dn?'Resuelto · '+esc(L.rank):op?`${n} de ${L.o.length} misiones`:'Bloqueado'}</small><span class="bar"><i style="width:${n/L.o.length*100}%"></i></span></button>`;}).join('');
+}
+function show(v){for(const i of['home','game'])$('#'+i).classList.toggle('hidden',i!==v);window.scrollTo(0,0);}
+function openLv(n){const L=LV[n-1],i=FLAT.findIndex(o=>o.L===L&&!ok(o));goTo(i>=0?i:FLAT.indexOf(L.o[0]));show('game');if(!S.seen[n])brief(L);}
+/* misión */
+function goTo(i,keep){
+  if(!reach(i))return; cur=i; const o=FLAT[i],L=o.L,d=FLAT.filter(ok).length;
+  $('#lvTitle').innerHTML=`Nivel ${L.n} · ${esc(L.title)}<small>${esc(COURSE.label)}</small>`; $('#progTxt').textContent=`${d} de ${FLAT.length} misiones`; $('#progBar').style.width=d/FLAT.length*100+'%'; $('#rankChip').textContent='Rango: '+rank();
+  $('#dots').innerHTML=L.o.map(x=>{const j=FLAT.indexOf(x);return `<button data-go="${j}" class="${j===i?'cur':''} ${ok(x)?'ok':''}" ${reach(j)?'':'disabled'} aria-label="Misión ${x.id}">${x.id}</button>`;}).join('');
+  $('#objEyebrow').textContent=`Misión ${o.id}${ok(o)?' · resuelta':''}`;
+  if(keep)return;
+  $('#objTitle').textContent=o.t; $('#objTask').innerHTML=o.k;
+  $('#tut').innerHTML=`<h4>${o.boss?'Jefe final':'Nueva herramienta'}</h4><h3>${esc(o.c)}</h3><pre class="syntax"><code>${hl(o.s)}</code></pre>${o.b}${o.ex?`<div class="ex"><div class="eyebrow">Ejemplo (adáptalo, no lo copies)</div><pre><code>${hl(o.ex)}</code></pre><div class="row"><button id="exBtn">Correr ejemplo</button></div><div id="exOut"></div></div>`:''}`;
+  hints(); $('#out').innerHTML='';$('#feedback').innerHTML=''; work(o); pane();
+}
+function hints(){const o=FLAT[cur],n=S.hints[o.id]||0,l=['Pista 1','Pista 2','Casi la respuesta'];
+  $('#hintBtns').innerHTML=l.map((x,k)=>`<button class="${k<n?'':'ghost'}" data-hint="${k}" ${k>n?'disabled':''}>${x}</button>`).join('');
+  $('#hintBox').innerHTML=o.h.slice(0,n).map((h,k)=>`<div class="hint"><b>${l[k]}:</b> ${k===2&&PY?`<pre><code>${hl(h)}</code></pre>`:esc(h)}</div>`).join('');}
+function work(o){
+  const w=$('#work'),a=o.a;
+  if(PY){
+    w.innerHTML=`<label for="code" class="eyebrow" style="display:block;margin-bottom:6px">Editor de Python</label><div class="ed"><pre id="codeHl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div><div class="toolbar"><button class="primary" id="runBtn">Correr</button><button id="sendPy">Entregar</button><button class="ghost" id="resetCode">Código inicial</button></div>`;
+    const ta=$('#code'),pre=$('#codeHl'),sync=()=>{pre.innerHTML=hl(ta.value)+'\n';ta.style.height='auto';ta.style.height=Math.max(190,ta.scrollHeight+2)+'px';};
+    ta.value=S.drafts[o.id]??o.start; ta.oninput=()=>{S.drafts[o.id]=ta.value;save();sync();};
+    ta.onkeydown=e=>{const s=ta.selectionStart;
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}
+      else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.oninput();}
+      else if(e.key==='Enter'&&!e.isComposing){const ln=ta.value.slice(0,s).split('\n').pop(),ind=ln.match(/^ */)[0]+(/:\s*$/.test(ln)?'    ':'');if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');ta.oninput();}}};
+    $('#runBtn').onclick=()=>run();$('#sendPy').onclick=deliver;$('#resetCode').onclick=()=>{ta.value=o.start;ta.oninput();};
+    sync();if(document.fonts)document.fonts.ready.then(sync);window.onresize=sync;return;
+  }
+  if(a.o){const idx=a.o.map((_,i)=>i).sort((x,y)=>((x*7+o.id.charCodeAt(0)+3)%5)-((y*7+o.id.charCodeAt(0)+3)%5));
+    w.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Elige una</div><div class="opts">${idx.map(i=>`<button data-opt="${i}">${esc(a.o[i])}</button>`).join('')}</div><div class="toolbar"><button class="primary" id="send">Responder</button></div>`;}
+  else if(a.list){const m=S.drafts[o.id]||{};w.innerHTML=`<div class="chk">${a.list.map((t,i)=>`<label><input type="checkbox" data-ck="${i}" ${m[i]||ok(o)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div><div class="toolbar"><button class="primary" id="send">Listo, lo terminé</button></div>`;}
+  else w.innerHTML=`<label for="ans" class="eyebrow">Tu resultado en ${esc(COURSE.tool)}</label><div class="answer"><input id="ans" autocomplete="off" enterkeyhint="send" placeholder="${a.n!==undefined?'Escribe el número':'Escribe el nombre'}"><button class="primary" id="send">Enviar respuesta</button></div>`;
+  $('#send').onclick=answer; const i=$('#ans'); if(i)i.onkeydown=e=>{if(e.key==='Enter')answer();};
+}
+function fb(c,h){const f=$('#feedback');f.innerHTML=`<div class="msg ${c}" role="alert">${h}</div>`;setTimeout(()=>f.scrollIntoView({block:'center',behavior:'smooth'}),60);}
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\/-]+/g,' ').trim();
+function num(s){s=String(s).toLowerCase().replace(/[$%\s]|usd/g,'');let k=1;const m=s.match(/(millones|mill\.?|mm|m|mil|k)$/);if(m){k=/^(mil|k)$/.test(m[1])?1e3:1e6;s=s.slice(0,-m[1].length);}
+  if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(',','.');s=s.replace(/,/g,'');return /^-?\d*\.?\d+$/.test(s)?parseFloat(s)*k:NaN;}
+function check(a,v){
+  if(a.n!==undefined){const x=num(v);if(isNaN(x))return'Escribe solo el número, por ejemplo 1234.5';const tol=a.abs!==undefined?a.abs:Math.abs(a.n)*a.rel;
+    if(Math.abs(x-a.n)<=tol+1e-9)return'';if(a.abs===.11&&Math.abs(x*100-a.n)<=.11)return'Vas bien, pero escríbelo como porcentaje: 0.25 es 25.';if(Math.abs(x/100-a.n)<=tol)return'Te sale 100 veces más grande. Revisa la configuración regional (misión 1.1).';return'No es ese número. Revisa los filtros que tienes puestos o pide una pista.';}
+  const n=norm(v);if(a.t)return a.t.some(t=>norm(t)===n)?'':'No es esa. Revisa cómo está ordenada tu tabla o pide una pista.';
+  return a.all.every(t=>n.includes(norm(t)))?'':'No es esa combinación. Recuerda escribir las dos partes.';}
+function answer(){const o=FLAT[cur],a=o.a;
+  if(a.o){const s=$('.opts .sel');if(!s)return fb('info','Elige una opción primero.');return +s.dataset.opt===a.c?solve(o):fb('err','No es la mejor opción. Lee otra vez la explicación.');}
+  if(a.list){const f=a.list.length-document.querySelectorAll('[data-ck]:checked').length;return f?fb('info',f===1?'Te falta 1 punto por marcar.':`Te faltan ${f} puntos por marcar.`):solve(o);}
+  const v=$('#ans').value;if(!v.trim())return;const m=check(a,v);m?fb('err',esc(m)):solve(o);}
+/* python */
+let pyP=null; const V='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/', FILES=['clientes','agencias','productos','ejecutivos','prestamos','saldos','metas'];
+const HELP=`
+import sys, io, base64, os, re, traceback
+os.environ["MPLBACKEND"]="AGG"
+def _show(v):
+    if v is None: return ""
+    try:
+        import pandas as pd
+        if isinstance(v,(pd.DataFrame,pd.Series)): return v.to_string(max_rows=30)
+    except ImportError: pass
+    if type(v).__module__=="numpy" and getattr(v,"ndim",1)==0: v=v.item()
+    return repr(v)
+def _figs():
+    if "matplotlib.pyplot" not in sys.modules: return []
+    import matplotlib.pyplot as plt
+    out=[]
+    for n in plt.get_fignums():
+        b=io.BytesIO(); plt.figure(n).savefig(b,format="png",dpi=110,bbox_inches="tight"); out.append(base64.b64encode(b.getvalue()).decode())
+    return out
+def _close():
+    if "matplotlib.pyplot" in sys.modules:
+        import matplotlib.pyplot as plt
+        plt.close("all")
+def _num(x):
+    import numbers
+    return isinstance(x,numbers.Number) and not isinstance(x,bool) or type(x).__module__=="numpy" and getattr(x,"ndim",1)==0 and type(x).__name__ not in("bool_","bool","str_")
+def _cmp(u,r,tol):
+    if u is None or u is Ellipsis: return "La variable respuesta está vacía."
+    if type(r).__name__=="Series":
+        if type(u).__name__!="Series": return "Se esperaba una serie de pandas con una fila por agencia."
+        a,b=u.to_dict(),r.to_dict()
+        if set(a)!=set(b): return "Los nombres del índice no son los de las agencias."
+        if any(abs(float(a[k])-float(b[k]))>0.051 for k in b): return "Los porcentajes no coinciden. Revisa el filtro de fecha, que uses 0 a 100 y el redondeo."
+        x=[float(i) for i in u.tolist()]
+        return "" if all(x[i]>=x[i+1] for i in range(len(x)-1)) else "Los números están bien. Falta ordenar de mayor a menor."
+    if isinstance(r,(list,tuple)):
+        if hasattr(u,"tolist"): u=u.tolist()
+        if not isinstance(u,(list,tuple)): return "Se esperaba una lista."
+        if len(u)!=len(r): return "Tu lista tiene %d elementos y se esperaban %d."%(len(u),len(r))
+        for x,y in zip(u,r):
+            m=_cmp(x,y,tol)
+            if m: return m if type(y).__name__=="Series" or x is None else "Algún elemento de la lista no coincide, o el orden no es el pedido."
+        return ""
+    if isinstance(r,str):
+        return "" if str(u).strip().lower()==r.lower() else "No es ese nombre."
+    if not _num(u): return "Se esperaba un número y respuesta es de tipo "+type(u).__name__+"."
+    u,r=float(u),float(r)
+    if abs(u-r)<=max(1e-6,abs(r)*tol): return ""
+    if r and abs(u*100-r)<=abs(r)*tol: return "Vas bien, pero guárdalo de 0 a 100: multiplica por 100."
+    return "No es ese número. Revisa el filtro o la columna que usaste."
+def _plot(kind,ref):
+    if "matplotlib.pyplot" not in sys.modules: return "Todavía no hay ninguna gráfica."
+    import matplotlib.pyplot as plt
+    if not plt.get_fignums(): return "Todavía no hay ninguna gráfica."
+    near=lambda a,b: len(a)==len(b) and all(abs(float(x)-float(y))<0.06 for x,y in zip(a,b))
+    for n in plt.get_fignums():
+        for ax in plt.figure(n).axes:
+            if kind=="line":
+                good=any(near(list(l.get_ydata()),ref) for l in ax.lines)
+            else:
+                good=near(sorted(p.get_width() for p in ax.patches),sorted(ref))
+            if good:
+                if not ax.get_title().strip(): return "La gráfica está bien. Falta el título."
+                if kind=="barh" and len({p.get_facecolor() for p in ax.patches})<2: return "Falta que una barra tenga un color distinto."
+                return ""
+    return "La gráfica no muestra los datos de pct. Revisa qué pusiste en cada eje."
+`;
+const loadS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s);});
+function getPy(){return pyP||(pyP=(async()=>{await loadS(V+'pyodide.js');const py=await loadPyodide({indexURL:V});
+  await Promise.all(FILES.map(async f=>{const r=await fetch(`datos/${f}.csv`);if(!r.ok)throw Error('datos');py.FS.writeFile(f+'.csv',new Uint8Array(await r.arrayBuffer()));}));
+  py.runPython(HELP);return py;})().catch(e=>{pyP=null;throw e;}));}
+const TIPS=[[/IndentationError|TabError/,'Problema de espacios: lo que va dentro de un for, if o def lleva 4 espacios más.'],[/SyntaxError/,'Hay algo mal escrito. Revisa paréntesis, comillas y los dos puntos al final.'],[/NameError: name '([^']+)'/,m=>`“${m[1]}” no existe. ¿Está mal escrito, le faltan comillas o no lo has creado?`],[/KeyError: (.+)/,m=>`No hay ninguna columna o clave llamada ${m[1]}. Revisa el nombre exacto en la pestaña Datos.`],[/AttributeError/,'Esa función no existe para ese tipo de dato. Revisa cómo se escribe.'],[/TypeError/,'Estás mezclando tipos que no van juntos, o a una función le falta o le sobra algo.'],[/ValueError.*ambiguous/,'Usa & en lugar de and, y pon cada condición entre paréntesis.'],[/FileNotFoundError/,'No encuentro ese archivo. Los nombres están en la pestaña Datos y terminan en .csv'],[/ZeroDivisionError/,'Estás dividiendo entre cero.'],[/ModuleNotFoundError/,'Esa librería no está disponible aquí.']];
+function pyErr(e){const t=String(e.message||e),L=t.trim().split('\n'),last=L.filter(x=>/^\w*(Error|Exception|Interrupt)/.test(x.trim())).pop()||L.pop(),ln=[...t.matchAll(/File "<exec>", line (\d+)/g)].pop();
+  let tip='Algo falló. Lee el mensaje: casi siempre dice qué pasó.';for(const[r,x]of TIPS){const m=t.match(r);if(m){tip=typeof x==='string'?x:x(m);break;}}
+  return `<div class="msg err">${ln?`<b>Línea ${ln[1]}.</b> `:''}${esc(tip)}<small>${esc(last)}</small></div>`;}
+async function exec(code,box){
+  if(busy)return null;busy=true;box.innerHTML='<div class="msg info">Preparando Python. La primera vez tarda, porque descarga el motor…</div>';
+  let py;try{py=await getPy();await py.loadPackagesFromImports(code);}catch(e){busy=false;box.innerHTML=/SyntaxError|IndentationError/.test(e.message||'')?pyErr(e):'<div class="msg err">No pude cargar Python. Revisa tu conexión y presiona Correr otra vez.</div>';return null;}
+  let out='';py.setStdout({batched:s=>{out+=s+'\n';}});py.setStderr({batched:()=>{}});
+  const ns=py.toPy({__name__:'__main__'});
+  try{py.runPython('_close()');const v=await py.runPythonAsync(code,{globals:ns});const f=py.globals.get('_show');const r=f(v);if(v&&v.destroy)v.destroy();
+    const figs=py.runPython('_figs()').toJs();let h=out||r?`<pre class="stdout">${esc((out+(r||'')).slice(0,20000))}</pre>`:'';
+    if(ns.has('respuesta')){const t=f(ns.get('respuesta'));h+=`<p class="count">respuesta = <code>${esc(String(t).slice(0,300))}</code></p>`;}
+    h+=figs.map(b=>`<img class="fig" alt="Tu gráfica" src="data:image/png;base64,${b}">`).join('');
+    box.innerHTML=h||'<p class="count">Corrió sin errores, pero no mostró nada. Usa print() para ver algo.</p>';busy=false;return{py,ns};
+  }catch(e){box.innerHTML=pyErr(e);busy=false;return null;}}
+async function run(){$('#feedback').innerHTML='';S.drafts[FLAT[cur].id]=$('#code').value;save();return exec($('#code').value,$('#out'));}
+async function deliver(){const o=FLAT[cur],code=$('#code').value,r=await run();if(!r||FLAT[cur]!==o)return;const{py,ns}=r;
+  if(o.must&&!o.must.test(code))return fb('info','El resultado podría estar bien, pero falta usar las funciones de esta misión.');
+  if(!o.plot&&!ns.has('respuesta'))return fb('info','Falta guardar tu resultado en una variable llamada <code>respuesta</code>.');
+  let m;try{await py.loadPackagesFromImports(o.sol);const rf=py.toPy({});py.runPython(o.sol,{globals:rf});const ref=rf.get('respuesta');
+    m=o.plot?py.globals.get('_plot')(o.plot,ref):py.globals.get('_cmp')(ns.get('respuesta'),ref,o.tol||1e-4);}catch(e){return fb('err','No pude revisar tu respuesta. Intenta de nuevo.');}
+  m?fb('err',esc(m)):solve(o);}
+/* avance */
+function solve(o){const first=!ok(o);S.done[o.id]=true;save();const L=o.L,i=FLAT.indexOf(o),last=i===FLAT.length-1,end=L.o[L.o.length-1]===o;
+  modal(`<span class="stamp">${first?'¡Lo lograste!':'Resuelta otra vez'}</span><h2>${esc(o.t)}</h2><p>${o.w}</p><div class="acts"><button class="ghost" data-close>Quedarme aquí</button><button class="primary" id="nx">${last?'Cerrar el caso':end?'Terminar el nivel':'Siguiente misión'}</button></div>`);
+  $('#nx').onclick=()=>{closeM();last?finale():end?levelUp(L):(goTo(i+1),window.scrollTo(0,0));};goTo(i,true);$('#rankChip').textContent='Rango: '+rank();}
+function levelUp(L){modal(`<span class="stamp red">Ascenso</span><h2>Nivel ${L.n} completado</h2><p>Nuevo rango: <b>${esc(L.rank)}</b>.</p><p class="uses">${L.o.map(o=>`<span class="chip">${esc(o.c)}</span>`).join(' ')}</p><div class="acts"><button class="ghost" id="mp">Ver el mapa</button>${L.n<LV.length?`<button class="primary" id="nl">Nivel ${L.n+1}: ${esc(LV[L.n].title)}</button>`:''}</div>`);
+  $('#mp').onclick=toMap;const n=$('#nl');if(n)n.onclick=()=>{closeM();openLv(L.n+1);};}
+function brief(L){modal(`<span class="stamp red">Nivel ${L.n}</span><h2>${esc(L.title)}</h2>${L.intro}<div class="acts"><button class="primary" id="goBtn">Empezar</button></div>`);$('#goBtn').onclick=()=>{S.seen[L.n]=true;save();closeM();};}
+function finale(){const h=Object.values(S.hints).reduce((a,b)=>a+b,0);modal(`<span class="stamp">Caso cerrado</span><h2>${esc(LV[LV.length-1].rank)}</h2>${COURSE.final}<p>Usaste <b>${h}</b> pista${h===1?'':'s'} en ${FLAT.length} misiones.</p><div class="acts"><button class="ghost" id="mp">Ver el mapa</button><a class="btn" href="./">Seguir la ruta</a></div>`);$('#mp').onclick=toMap;}
+function toMap(){closeM();home();show('home');}
+function modal(h){$('#modal').innerHTML=h;$('#overlay').classList.remove('hidden');$('#modal').scrollTop=0;const b=$('#modal .primary')||$('#modal button');if(b)b.focus();}
+function closeM(){$('#overlay').classList.add('hidden');}
+const TB=[['prestamos','cada préstamo desembolsado','id_prestamo · id_cliente · id_agencia · id_producto · id_ejecutivo · fecha_desembolso · monto · tasa_anual (0.18 es 18 %) · plazo_meses · score (al aprobar)'],['saldos','foto de cada fin de mes, de enero 2025 a noviembre 2026','fecha_corte · id_prestamo · id_cliente · id_agencia · id_producto · id_ejecutivo · score · saldo (lo que debe) · dias_mora'],['clientes','viene sucia a propósito','id_cliente · nombre · departamento · fecha_nacimiento · ingreso_mensual'],['agencias','8 agencias','id_agencia · agencia · zona · departamento'],['productos','6 productos','id_producto · producto · segmento'],['ejecutivos','16 personas','id_ejecutivo · ejecutivo'],['metas','meta de préstamos por mes de 2026','id_agencia · agencia · una columna por mes']];
+function pane(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#pane').innerHTML=tab==='schema'?(PY?'':`<p class="empty">Ábrelo en tu compu: <b>${location.host+location.pathname.replace(/[^/]*$/,'')}</b></p><div class="dl"><a href="datos/cartera_banco_volcan.zip" download>Todo (.zip)</a></div><br>`)+TB.map(([t,d,c],k)=>`<details class="tbl"><summary>${t}${PY?'.csv':''} <small>${esc(d)}</small></summary><ul>${c.split(' · ').map(x=>`<li><code>${esc(x)}</code></li>`).join('')}</ul></details>`).join('')
+   :FLAT.filter((o,i)=>i<=cur||ok(o)).map(o=>`<details class="ctl"><summary>${esc(o.id)} · ${esc(o.c)}</summary><div><pre><code>${hl(o.s)}</code></pre>${o.b}</div></details>`).join('');}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.lv)openLv(+d.lv);else if(d.go){goTo(+d.go);}else if(d.hint!==undefined){const o=FLAT[cur];S.hints[o.id]=Math.max(S.hints[o.id]||0,+d.hint+1);save();hints();}
+  else if(d.tab){tab=d.tab;pane();}else if(d.opt!==undefined){document.querySelectorAll('.opts button').forEach(b=>b.classList.toggle('sel',b===t));}
+  else if(t.id==='exBtn')exec(FLAT[cur].ex,$('#exOut'));else if(t.hasAttribute('data-close'))closeM();});
+document.addEventListener('change',e=>{if(e.target.dataset.ck!==undefined){const o=FLAT[cur];(S.drafts[o.id]=S.drafts[o.id]||{})[e.target.dataset.ck]=e.target.checked;save();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#goBtn'))closeM();});
+$('#startBtn').onclick=()=>FLAT.every(ok)?finale():openLv(FLAT[firstOpen()].L.n);$('#backBtn').onclick=toMap;
+window.__t={FLAT,goTo,S,check,num,get cur(){return cur;}};
+home();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+
+</body></html>

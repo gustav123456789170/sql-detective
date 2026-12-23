@@ -1,7 +1,7 @@
 {
  "name": "SQL Detective",
  "short_name": "SQL Detective",
- "description": "Casos de fraude para aprender SQL",
+ "description": "Ruta de analista de datos: SQL, Power BI, Python y Tableau en casos de fraude y riesgo",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
